@@ -11,7 +11,8 @@
 	<groupId>com.emrecelik07-burakh</groupId>
 	<artifactId>demo-monolith</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>CoreBankingDemo</name>
+    <packaging>pom</packaging>
+    <name>CoreBankingDemo</name>
 	<description>Demo project for Spring Boot</description>
 	<url/>
 	<licenses>
@@ -20,7 +21,13 @@
 	<developers>
 		<developer/>
 	</developers>
-	<scm>
+    <modules>
+        <module>banking-service</module>
+		<module>api-gateway</module>
+		<module>notification-service</module>
+		<module>common-contracts</module>
+	</modules>
+    <scm>
 		<connection/>
 		<developerConnection/>
 		<tag/>
