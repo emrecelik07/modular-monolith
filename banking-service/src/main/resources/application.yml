@@ -1,0 +1,23 @@
+server:
+  port: 8081 # Gateway 8080 olacak, bu çakışmasın
+
+spring:
+  application:
+    name: banking-service
+  cloud:
+    config:
+      enabled: false
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/banking_db
+    username: myuser
+    password: mypassword
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update # Dikkat: Entity'leri tabloya çevirir. Prod'da 'validate' olur.
+    show-sql: true # Hibernate'in yazdığı SQL'leri konsolda gör
+    properties:
+      hibernate:
+        format_sql: true
