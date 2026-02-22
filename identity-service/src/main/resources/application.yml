@@ -1,0 +1,54 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: identity-service
+  cloud:
+    config:
+      enabled: false
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/identity_db
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            client-id: spring-client
+            client-secret: ${KEYCLOAK_CLIENT_SECRET}
+            scope:
+              - openid
+              - profile
+              - email
+            authorization-grant-type: authorization_code
+            redirect-uri: "http://localhost:8083/login/oauth2/code/keycloak"
+
+        provider:
+          keycloak:
+            issuer-uri: http://localhost:8082/realms/corebanking-demo
+            user-name-attribute: preferred_username
+
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8082/realms/corebanking-demo
+          # jwk-set-uri: http://localhost:8082/realms/corebanking-demo/protocol/openid-connect/certs
+
+keycloak-admin:
+  auth-server-url: http://localhost:8082
+  realm: corebanking-demo
+  resource: spring-client
+  credentials:
+    secret: ${KEYCLOAK_CLIENT_SECRET}

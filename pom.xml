@@ -26,6 +26,7 @@
 		<module>api-gateway</module>
 		<module>notification-service</module>
 		<module>common-contracts</module>
+		<module>identity-service</module>
 	</modules>
     <scm>
 		<connection/>
