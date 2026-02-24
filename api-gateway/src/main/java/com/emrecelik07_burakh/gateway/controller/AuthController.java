@@ -1,4 +1,4 @@
-package com.emrecelik07_burakh.identity.controller;
+package com.emrecelik07_burakh.gateway.controller;
 
 import org.apache.hc.core5.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -7,11 +7,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.emrecelik07_burakh.identity.model.dto.request.LoginRequest;
-import com.emrecelik07_burakh.identity.model.dto.request.LogoutRequest;
-import com.emrecelik07_burakh.identity.model.dto.request.RegisterRequest;
-import com.emrecelik07_burakh.identity.model.dto.response.TokenResponse;
-import com.emrecelik07_burakh.identity.service.IdentityService;
+import com.emrecelik07_burakh.gateway.model.dto.request.LoginRequest;
+import com.emrecelik07_burakh.gateway.model.dto.request.LogoutRequest;
+import com.emrecelik07_burakh.gateway.model.dto.request.RegisterRequest;
+import com.emrecelik07_burakh.gateway.model.dto.response.TokenResponse;
+import com.emrecelik07_burakh.gateway.service.IdentityService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +20,6 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
 public class AuthController {
-
     private final IdentityService identityService;
 
     @PostMapping("/api/register")

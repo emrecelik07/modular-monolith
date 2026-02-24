@@ -1,10 +1,13 @@
-package com.emrecelik07_burakh.identity.config;
+package com.emrecelik07_burakh.gateway.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -21,10 +24,26 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 // Validate JWT Tokens from requests
                 .oauth2ResourceServer(oauth2 -> oauth2
+                        .bearerTokenResolver(cookieBearerTokenResolver())
                         .jwt(Customizer.withDefaults()));
-        // Redirect to Keycloak for authentication when accessing protected resources
-        // .oauth2Login(Customizer.withDefaults());
 
         return http.build();
+    }
+
+    // Obtain the token from the cookie and provide it to Spring Security
+    private BearerTokenResolver cookieBearerTokenResolver() {
+        return new BearerTokenResolver() {
+            @Override
+            public String resolve(HttpServletRequest request) {
+                if (request.getCookies() != null) {
+                    for (Cookie cookie : request.getCookies()) {
+                        if ("ACCESS_TOKEN".equals(cookie.getName())) {
+                            return cookie.getValue();
+                        }
+                    }
+                }
+                return null;
+            }
+        };
     }
 }
