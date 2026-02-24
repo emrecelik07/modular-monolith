@@ -1,4 +1,4 @@
-package com.emrecelik07_burakh.identity.service.impl;
+package com.emrecelik07_burakh.gateway.service.impl;
 
 import java.util.Collections;
 
@@ -12,12 +12,12 @@ import org.springframework.web.client.RestTemplate;
 
 import jakarta.ws.rs.core.Response;
 
-import com.emrecelik07_burakh.identity.config.KeycloakAdminConfig;
-import com.emrecelik07_burakh.identity.model.dto.request.LoginRequest;
-import com.emrecelik07_burakh.identity.model.dto.request.LogoutRequest;
-import com.emrecelik07_burakh.identity.model.dto.request.RegisterRequest;
-import com.emrecelik07_burakh.identity.model.dto.response.TokenResponse;
-import com.emrecelik07_burakh.identity.service.IdentityService;
+import com.emrecelik07_burakh.gateway.config.KeycloakAdminConfig;
+import com.emrecelik07_burakh.gateway.model.dto.request.LoginRequest;
+import com.emrecelik07_burakh.gateway.model.dto.request.LogoutRequest;
+import com.emrecelik07_burakh.gateway.model.dto.request.RegisterRequest;
+import com.emrecelik07_burakh.gateway.model.dto.response.TokenResponse;
+import com.emrecelik07_burakh.gateway.service.IdentityService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

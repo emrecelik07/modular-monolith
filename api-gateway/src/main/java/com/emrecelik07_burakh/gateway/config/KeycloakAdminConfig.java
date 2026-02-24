@@ -1,4 +1,4 @@
-package com.emrecelik07_burakh.identity.config;
+package com.emrecelik07_burakh.gateway.config;
 
 import org.keycloak.admin.client.Keycloak;
 import org.keycloak.admin.client.KeycloakBuilder;

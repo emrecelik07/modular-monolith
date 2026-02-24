@@ -1,4 +1,4 @@
-package com.emrecelik07_burakh.identity.config;
+package com.emrecelik07_burakh.gateway.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

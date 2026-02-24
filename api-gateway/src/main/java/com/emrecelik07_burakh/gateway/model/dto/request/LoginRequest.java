@@ -1,4 +1,4 @@
-package com.emrecelik07_burakh.identity.model.dto.request;
+package com.emrecelik07_burakh.gateway.model.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;

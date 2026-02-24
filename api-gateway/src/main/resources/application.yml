@@ -1,9 +1,9 @@
 server:
-  port: 8083
+  port: 8080
 
 spring:
   application:
-    name: identity-service
+    name: api-gateway
 
   # TODO: Remove this when docker compose is enabled
   docker:
@@ -40,7 +40,7 @@ spring:
               - profile
               - email
             authorization-grant-type: authorization_code
-            redirect-uri: "http://localhost:8083/login/oauth2/code/keycloak"
+            redirect-uri: "http://localhost:8080/login/oauth2/code/keycloak"
 
         provider:
           keycloak:

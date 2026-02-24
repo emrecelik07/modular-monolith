@@ -1,4 +1,4 @@
-package com.emrecelik07_burakh.identity.model.dto.response;
+package com.emrecelik07_burakh.gateway.model.dto.response;
 
 import lombok.Data;
 import com.fasterxml.jackson.annotation.JsonProperty;
