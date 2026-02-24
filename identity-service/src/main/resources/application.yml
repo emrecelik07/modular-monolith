@@ -4,6 +4,12 @@ server:
 spring:
   application:
     name: identity-service
+
+  # TODO: Remove this when docker compose is enabled
+  docker:
+    compose:
+      enabled: false
+
   cloud:
     config:
       enabled: false
@@ -49,6 +55,5 @@ spring:
 keycloak-admin:
   auth-server-url: http://localhost:8082
   realm: corebanking-demo
-  resource: spring-client
-  credentials:
-    secret: ${KEYCLOAK_CLIENT_SECRET}
+  client-id: spring-client
+  client-secret: ${KEYCLOAK_CLIENT_SECRET}

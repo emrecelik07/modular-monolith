@@ -1,0 +1,49 @@
+# TODO: Update username and password for production use
+services:
+  postgres:
+    image: 'postgres:16-alpine'
+    container_name: core-banking-db
+    environment:
+      - POSTGRES_USER=myuser
+      - POSTGRES_PASSWORD=mypassword
+      - POSTGRES_DB=banking_db
+    ports:
+      - '5432:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    restart: always
+
+  pgadmin:
+    image: 'dpage/pgadmin4'
+    container_name: core-banking-pgadmin
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@admin.com
+      - PGADMIN_DEFAULT_PASSWORD=admin
+    ports:
+      - '5050:80'
+    depends_on:
+      - postgres
+  keycloak:
+      # Update realm-export.json in case of changing Keycloak version
+      image: quay.io/keycloak/keycloak:26.5.4 
+      command:
+        - start-dev
+        - --import-realm
+      environment:
+        KC_HOSTNAME: localhost
+        KC_HTTP_PORT: 8082
+        KEYCLOAK_ADMIN: admin
+        KEYCLOAK_ADMIN_PASSWORD: changemeinprod!
+
+        JAVA_OPTS_APPEND: "-Dkeycloak.migration.replace-placeholders=true"
+        KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET}
+
+      
+      volumes:
+        - ./keycloak-config/realm-export.json:/opt/keycloak/data/import/realm-export.json
+      ports:
+        - "8082:8082"
+
+
+volumes:
+  db-data:
