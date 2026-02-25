@@ -1,6 +1,6 @@
 # TODO: Update username and password for production use
 services:
-  postgres:
+  postgres-banking:
     image: 'postgres:16-alpine'
     container_name: core-banking-db
     environment:
@@ -10,7 +10,7 @@ services:
     ports:
       - '5432:5432'
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - db-banking-data:/var/lib/postgresql/data
     restart: always
 
   pgadmin:
@@ -22,7 +22,21 @@ services:
     ports:
       - '5050:80'
     depends_on:
-      - postgres
+      - postgres-banking
+
+  postgres-identity:
+    image: 'postgres:16-alpine'
+    container_name: core-banking-identity-db
+    environment:
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=changemeinprod!
+      - POSTGRES_DB=identity_db
+    ports:
+      - '5433:5432'
+    volumes:
+      - db-identity-data:/var/lib/postgresql/data
+    restart: always
+  
   keycloak:
       # Update realm-export.json in case of changing Keycloak version
       image: quay.io/keycloak/keycloak:26.5.4 
@@ -46,4 +60,5 @@ services:
 
 
 volumes:
-  db-data:
+  db-banking-data:
+  db-identity-data:

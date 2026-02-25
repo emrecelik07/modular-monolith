@@ -20,7 +20,8 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/register/**", "/api/auth/login/**").permitAll()
+                        .requestMatchers("/api/auth/register/**", "/api/auth/login/**", "/api/auth/logout/**")
+                        .permitAll()
                         .anyRequest().authenticated())
                 // Validate JWT Tokens from requests
                 .oauth2ResourceServer(oauth2 -> oauth2
