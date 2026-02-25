@@ -90,8 +90,11 @@ public class IdentityServiceImpl implements IdentityService {
                     log.error("Failed to create user: {}. Status: {}", request.getUsername(), response.getStatus());
                     throw new RuntimeException("Failed to create user. Status: " + response.getStatus());
             }
+        } catch (RuntimeException e) {
+            throw e;
         } catch (Exception e) {
-            log.error("An error occurred while creating user: {}", request.getUsername(), e);
+            log.error("An unexpected error occurred while creating user: {}", request.getUsername(), e);
+            throw new RuntimeException("Failed to create user", e);
         }
     }
 
