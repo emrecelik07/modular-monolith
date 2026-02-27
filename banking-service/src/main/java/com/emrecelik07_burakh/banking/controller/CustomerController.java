@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/customers")
@@ -29,15 +30,15 @@ public class CustomerController {
         return ResponseEntity.ok(customerService.getAllCustomers());
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<CustomerResponse> getCustomerById(@PathVariable Long id) {
-        return ResponseEntity.ok(customerService.getCustomerById(id));
+    @GetMapping("/{publicId}")
+    public ResponseEntity<CustomerResponse> getCustomerByPublicId(@PathVariable UUID publicId) {
+        return ResponseEntity.ok(customerService.getCustomerByPublicId(publicId));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/{publicId}")
     public ResponseEntity<CustomerResponse> updateCustomer(
-            @PathVariable Long id,
+            @PathVariable UUID publicId,
             @Valid @RequestBody UpdateCustomerRequest request) {
-        return ResponseEntity.ok(customerService.updateCustomer(id, request));
+        return ResponseEntity.ok(customerService.updateCustomer(publicId, request));
     }
 }

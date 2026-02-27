@@ -6,10 +6,11 @@ import com.emrecelik07_burakh.banking.enums.BankAccountType;
 import com.emrecelik07_burakh.banking.enums.Currency;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 public record BankAccountResponse(
-        Long id,
-        Long customerId,
+        UUID publicId,
+        UUID customerPublicId,
         String bankAccountNumber,
         String iban,
         BigDecimal balance,
@@ -18,8 +19,8 @@ public record BankAccountResponse(
 ) {
     public static BankAccountResponse fromEntity(BankAccount bankAccount) {
         return new BankAccountResponse(
-                bankAccount.getId(),
-                bankAccount.getCustomer().getId(),
+                bankAccount.getPublicId(),
+                bankAccount.getCustomer().getPublicId(),
                 bankAccount.getBankAccountNumber(),
                 bankAccount.getIban(),
                 bankAccount.getBalance(),

@@ -15,12 +15,6 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.emrecelik07-burakh</groupId>
-            <artifactId>common-contracts</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-
-        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>

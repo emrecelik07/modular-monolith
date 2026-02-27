@@ -4,8 +4,10 @@ package com.emrecelik07_burakh.banking.dto.customer;
 import com.emrecelik07_burakh.banking.entities.Customer;
 import com.emrecelik07_burakh.banking.enums.CustomerStatus;
 
+import java.util.UUID;
+
 public record CustomerResponse(
-        Long id,
+        UUID publicId,
         String fullName,
         String email,
         String phoneNumber,
@@ -13,7 +15,7 @@ public record CustomerResponse(
 ) {
     public static CustomerResponse fromEntity(Customer customer) {
         return new CustomerResponse(
-                customer.getId(),
+                customer.getPublicId(),
                 customer.getFullName(),
                 customer.getEmail(),
                 customer.getPhoneNumber(),
