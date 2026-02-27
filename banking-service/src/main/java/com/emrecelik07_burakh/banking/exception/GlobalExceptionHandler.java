@@ -1,6 +1,6 @@
 package com.emrecelik07_burakh.banking.exception;
 
-import com.emrecelik07_burakh.common.dto.ErrorResponse;
+import com.emrecelik07_burakh.banking.dto.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

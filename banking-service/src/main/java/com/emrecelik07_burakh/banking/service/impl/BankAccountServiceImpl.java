@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 import static com.emrecelik07_burakh.banking.util.UniqueGeneratorHelper.generateRandomNumber;
 
@@ -28,8 +29,8 @@ public class BankAccountServiceImpl implements BankAccountService {
     @Override
     public BankAccountResponse createBankAccount(CreateBankAccountRequest request) {
 
-        Customer customer = customerRepository.findById(request.customerId())
-                .orElseThrow(() -> new ResourceNotFoundException("Customer", "id", request.customerId()));
+        Customer customer = customerRepository.findByPublicId(request.customerPublicId())
+                .orElseThrow(() -> new ResourceNotFoundException("Customer", "publicId", request.customerPublicId()));
 
         String accountNumber = UniqueGeneratorHelper.generateUniqueValue(
                 () -> generateRandomNumber(10),
@@ -56,21 +57,21 @@ public class BankAccountServiceImpl implements BankAccountService {
 
     @Override
     @Transactional(readOnly = true)
-    public BankAccountResponse getAccountById(Long id) {
-        BankAccount bankAccount = bankAccountRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("BankAccount", "id", id));
+    public BankAccountResponse getAccountByPublicId(UUID publicId) {
+        BankAccount bankAccount = bankAccountRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("BankAccount", "publicId", publicId));
 
         return BankAccountResponse.fromEntity(bankAccount);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<BankAccountResponse> getAccountsByCustomerId(Long customerId) {
-        if (!customerRepository.existsById(customerId)) {
-            throw new ResourceNotFoundException("Customer", "id", customerId);
+    public List<BankAccountResponse> getAccountsByCustomerPublicId(UUID customerPublicId) {
+        if (!customerRepository.existsByPublicId(customerPublicId)) {
+            throw new ResourceNotFoundException("Customer", "publicId", customerPublicId);
         }
 
-        return bankAccountRepository.findByCustomerId(customerId)
+        return bankAccountRepository.findByCustomerPublicId(customerPublicId)
                 .stream()
                 .map(BankAccountResponse::fromEntity)
                 .toList();

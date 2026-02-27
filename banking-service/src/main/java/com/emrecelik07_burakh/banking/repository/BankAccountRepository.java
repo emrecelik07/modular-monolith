@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public interface BankAccountRepository extends JpaRepository<BankAccount, Long> {
@@ -13,6 +14,7 @@ public interface BankAccountRepository extends JpaRepository<BankAccount, Long> 
     boolean existsByBankAccountNumber(String bankAccountNumber);
     boolean existsByIban(String iban);
 
-    List<BankAccount> findByCustomerId(Long customerId);
+    Optional<BankAccount> findByPublicId(UUID publicId);
+    List<BankAccount> findByCustomerPublicId(UUID customerPublicId);
     Optional<BankAccount> findByIban(String iban);
 }

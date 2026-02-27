@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/accounts")
@@ -23,14 +24,14 @@ public class BankAccountController {
         return new ResponseEntity<>(bankAccountService.createBankAccount(request), HttpStatus.CREATED);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<BankAccountResponse> getAccountById(@PathVariable Long id) {
-        return ResponseEntity.ok(bankAccountService.getAccountById(id));
+    @GetMapping("/{publicId}")
+    public ResponseEntity<BankAccountResponse> getAccountByPublicId(@PathVariable UUID publicId) {
+        return ResponseEntity.ok(bankAccountService.getAccountByPublicId(publicId));
     }
 
-    @GetMapping("/customer/{customerId}")
-    public ResponseEntity<List<BankAccountResponse>> getAccountsByCustomerId(@PathVariable Long customerId) {
-        return ResponseEntity.ok(bankAccountService.getAccountsByCustomerId(customerId));
+    @GetMapping("/customer/{customerPublicId}")
+    public ResponseEntity<List<BankAccountResponse>> getAccountsByCustomerPublicId(@PathVariable UUID customerPublicId) {
+        return ResponseEntity.ok(bankAccountService.getAccountsByCustomerPublicId(customerPublicId));
     }
 
     @GetMapping("/iban/{iban}")

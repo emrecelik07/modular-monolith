@@ -5,10 +5,12 @@ import com.emrecelik07_burakh.banking.enums.BankAccountType;
 import com.emrecelik07_burakh.banking.enums.Currency;
 import jakarta.validation.constraints.NotNull;
 
+import java.util.UUID;
+
 public record CreateBankAccountRequest(
 
-        @NotNull(message = "Customer ID is required")
-        Long customerId,
+        @NotNull(message = "Customer public ID is required")
+        UUID customerPublicId,
 
         @NotNull(message = "Currency is required")
         Currency currency,
