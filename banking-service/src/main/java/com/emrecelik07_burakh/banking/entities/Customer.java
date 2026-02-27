@@ -1,6 +1,7 @@
 package com.emrecelik07_burakh.banking.entities;
 
-import com.emrecelik07_burakh.common.enums.CustomerStatus;
+
+import com.emrecelik07_burakh.banking.enums.CustomerStatus;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
