@@ -1,7 +1,8 @@
 package com.emrecelik07_burakh.banking.entities;
 
-import com.emrecelik07_burakh.common.enums.BankAccountType;
-import com.emrecelik07_burakh.common.enums.Currency;
+
+import com.emrecelik07_burakh.banking.enums.BankAccountType;
+import com.emrecelik07_burakh.banking.enums.Currency;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -27,7 +28,8 @@ public class BankAccount {
     private String iban;
 
     @Column(nullable = false, precision = 19, scale = 2)
-    private BigDecimal balance;
+    @Builder.Default
+    private BigDecimal balance = BigDecimal.ZERO;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -36,7 +38,7 @@ public class BankAccount {
     @Column(nullable = false)
     @Builder.Default
     @Enumerated(EnumType.STRING)
-    private BankAccountType bankAccountType = BankAccountType.CHECKING_ACCOUNT;
+    private BankAccountType bankAccountType = BankAccountType.CHECKING;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", nullable = false)
