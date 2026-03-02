@@ -10,6 +10,7 @@ import com.emrecelik07_burakh.banking.exception.ResourceNotFoundException;
 import com.emrecelik07_burakh.banking.repository.BankAccountRepository;
 import com.emrecelik07_burakh.banking.repository.TransactionRepository;
 import com.emrecelik07_burakh.banking.service.TransactionService;
+import com.emrecelik07_burakh.banking.util.SecurityUtils;
 import com.emrecelik07_burakh.banking.util.UniqueGeneratorHelper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -50,6 +51,9 @@ public class TransactionServiceImpl implements TransactionService {
         // Assign source and target based on the request
         BankAccount sourceAccount = request.sourceIban().equals(firstIban) ? firstAccount : secondAccount;
         BankAccount targetAccount = request.targetIban().equals(firstIban) ? firstAccount : secondAccount;
+
+        // Verify: current user must own the source account
+        verifyAccountOwnership(sourceAccount);
 
         // 3. Validate: same currency
         if (sourceAccount.getCurrency() != targetAccount.getCurrency()) {
@@ -101,15 +105,18 @@ public class TransactionServiceImpl implements TransactionService {
         Transaction transaction = transactionRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Transaction", "publicId", publicId));
 
+        verifyTransactionAccess(transaction);
+
         return TransactionResponse.fromEntity(transaction);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<TransactionResponse> getTransactionsByAccountPublicId(UUID accountPublicId) {
-        if (bankAccountRepository.findByPublicId(accountPublicId).isEmpty()) {
-            throw new ResourceNotFoundException("BankAccount", "publicId", accountPublicId);
-        }
+        BankAccount account = bankAccountRepository.findByPublicId(accountPublicId)
+                .orElseThrow(() -> new ResourceNotFoundException("BankAccount", "publicId", accountPublicId));
+
+        verifyAccountOwnership(account);
 
         return transactionRepository
                 .findBySourceBankAccountPublicIdOrTargetBankAccountPublicIdOrderByTransactionDateDesc(
@@ -125,6 +132,26 @@ public class TransactionServiceImpl implements TransactionService {
         Transaction transaction = transactionRepository.findByReference(reference)
                 .orElseThrow(() -> new ResourceNotFoundException("Transaction", "reference", reference));
 
+        verifyTransactionAccess(transaction);
+
         return TransactionResponse.fromEntity(transaction);
+    }
+
+    private void verifyAccountOwnership(BankAccount account) {
+        String currentUserId = SecurityUtils.getCurrentKeycloakUserId();
+        if (!currentUserId.equals(account.getCustomer().getKeycloakUserId())) {
+            throw new BusinessException("You do not have permission to access this resource");
+        }
+    }
+
+    private void verifyTransactionAccess(Transaction transaction) {
+        String currentUserId = SecurityUtils.getCurrentKeycloakUserId();
+        boolean isSource = currentUserId.equals(
+                transaction.getSourceBankAccount().getCustomer().getKeycloakUserId());
+        boolean isTarget = currentUserId.equals(
+                transaction.getTargetBankAccount().getCustomer().getKeycloakUserId());
+        if (!isSource && !isTarget) {
+            throw new BusinessException("You do not have permission to access this transaction");
+        }
     }
 }

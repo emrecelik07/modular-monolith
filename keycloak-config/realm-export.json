@@ -855,7 +855,7 @@
       "enabled": true,
       "alwaysDisplayInConsole": false,
       "clientAuthenticatorType": "client-secret",
-      "secret": "${KEYCLOAK_CLIENT_SECRET}",
+      "secret": "corebanking-dev-secret-2026",
       "redirectUris": [
         "http://localhost:8080/login/oauth2/code/keycloak"
       ],
