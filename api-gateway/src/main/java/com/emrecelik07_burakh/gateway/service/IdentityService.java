@@ -11,5 +11,7 @@ public interface IdentityService {
 
     void register(RegisterRequest request);
 
+    TokenResponse refreshToken(String refreshToken);
+
     void logout(LogoutRequest request);
 }
