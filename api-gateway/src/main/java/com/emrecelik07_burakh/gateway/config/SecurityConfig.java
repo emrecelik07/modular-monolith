@@ -31,11 +31,18 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // Obtain the token from the cookie and provide it to Spring Security
+    // Check Authorization header first, then fall back to cookie
     private BearerTokenResolver cookieBearerTokenResolver() {
         return new BearerTokenResolver() {
             @Override
             public String resolve(HttpServletRequest request) {
+                // 1. Check Authorization header (for Postman / API clients)
+                String authHeader = request.getHeader("Authorization");
+                if (authHeader != null && authHeader.startsWith("Bearer ")) {
+                    return authHeader.substring(7);
+                }
+
+                // 2. Fall back to cookie (for browser-based auth)
                 if (request.getCookies() != null) {
                     for (Cookie cookie : request.getCookies()) {
                         if ("ACCESS_TOKEN".equals(cookie.getName())) {

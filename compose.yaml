@@ -50,7 +50,6 @@ services:
         KEYCLOAK_ADMIN_PASSWORD: changemeinprod!
 
         JAVA_OPTS_APPEND: "-Dkeycloak.migration.replace-placeholders=true"
-        KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET}
 
       
       volumes:

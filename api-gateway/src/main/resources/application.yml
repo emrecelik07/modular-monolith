@@ -13,6 +13,14 @@ spring:
   cloud:
     config:
       enabled: false
+    gateway:
+      server:
+        webmvc:
+          routes: #yönlendirme işlemine yarıyor modüller arasında
+            - id: banking-service
+              uri: http://localhost:8081
+              predicates:
+                - Path=/api/v1/customers/**,/api/v1/accounts/**,/api/v1/transactions/**
 
   datasource:
     url: jdbc:postgresql://localhost:5433/identity_db
@@ -34,7 +42,7 @@ spring:
         registration:
           keycloak:
             client-id: spring-client
-            client-secret: ${KEYCLOAK_CLIENT_SECRET}
+            client-secret: corebanking-dev-secret-2026
             scope:
               - openid
               - profile
@@ -56,4 +64,4 @@ keycloak-admin:
   auth-server-url: http://localhost:8082
   realm: corebanking-demo
   client-id: spring-client
-  client-secret: tkhh3RKzNyhv0WRctqf97fVawYaphvlp
+  client-secret: corebanking-dev-secret-2026

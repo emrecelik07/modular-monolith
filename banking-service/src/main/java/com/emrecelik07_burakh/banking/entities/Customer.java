@@ -28,6 +28,9 @@ public class Customer {
     @Column(nullable = false, unique = true, updatable = false)
     private UUID publicId;
 
+    @Column(unique = true)
+    private String keycloakUserId;
+
     @Column(nullable = false, length = 100)
     private String fullName;
 
