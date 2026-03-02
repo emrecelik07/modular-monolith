@@ -10,6 +10,7 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
+import jakarta.servlet.http.Cookie;
 import jakarta.ws.rs.core.Response;
 
 import com.emrecelik07_burakh.gateway.config.KeycloakAdminConfig;
@@ -17,7 +18,7 @@ import com.emrecelik07_burakh.gateway.constants.KeycloakConstants;
 import com.emrecelik07_burakh.gateway.model.dto.request.LoginRequest;
 import com.emrecelik07_burakh.gateway.model.dto.request.LogoutRequest;
 import com.emrecelik07_burakh.gateway.model.dto.request.RegisterRequest;
-import com.emrecelik07_burakh.gateway.model.dto.response.TokenResponse;
+import com.emrecelik07_burakh.gateway.model.dto.response.KeycloakTokenResponse;
 import com.emrecelik07_burakh.gateway.service.IdentityService;
 
 import lombok.RequiredArgsConstructor;
@@ -32,7 +33,7 @@ public class IdentityServiceImpl implements IdentityService {
     private final RestTemplate restTemplate;
 
     @Override
-    public TokenResponse login(LoginRequest request) {
+    public KeycloakTokenResponse login(LoginRequest request) {
         try {
             // Create headers and body for login POST request
             HttpHeaders headers = new HttpHeaders();
@@ -51,7 +52,8 @@ public class IdentityServiceImpl implements IdentityService {
                     keycloakAdminConfig.getRealm());
 
             // Receive response
-            ResponseEntity<TokenResponse> response = restTemplate.postForEntity(tokenUrl, entity, TokenResponse.class);
+            ResponseEntity<KeycloakTokenResponse> response = restTemplate.postForEntity(tokenUrl, entity,
+                    KeycloakTokenResponse.class);
 
             return response.getBody();
 
@@ -101,7 +103,7 @@ public class IdentityServiceImpl implements IdentityService {
     }
 
     @Override
-    public TokenResponse refreshToken(String refreshToken) {
+    public KeycloakTokenResponse refreshToken(String refreshToken) {
         try {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
@@ -117,7 +119,8 @@ public class IdentityServiceImpl implements IdentityService {
                     keycloakAdminConfig.getServerUrl(),
                     keycloakAdminConfig.getRealm());
 
-            ResponseEntity<TokenResponse> response = restTemplate.postForEntity(tokenUrl, entity, TokenResponse.class);
+            ResponseEntity<KeycloakTokenResponse> response = restTemplate.postForEntity(tokenUrl, entity,
+                    KeycloakTokenResponse.class);
             return response.getBody();
         } catch (Exception e) {
             log.error("Token refresh failed", e);
@@ -147,5 +150,4 @@ public class IdentityServiceImpl implements IdentityService {
             throw new RuntimeException("Logout failed");
         }
     }
-
 }

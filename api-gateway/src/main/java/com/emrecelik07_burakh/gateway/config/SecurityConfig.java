@@ -15,8 +15,10 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
         http
+                // TODO: PRODUCTION - Consider enabling CSRF for cookie-based endpoints (/refresh)
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
+                        // TODO: PRODUCTION - Consider removing Swagger endpoints from public access
                         .requestMatchers("/api/auth/register/**", "/api/auth/login/**", "/api/auth/refresh/**",
                                 "/api/auth/logout/**", "/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html")
                         .permitAll()

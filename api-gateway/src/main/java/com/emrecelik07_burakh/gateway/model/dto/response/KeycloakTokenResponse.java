@@ -4,7 +4,7 @@ import lombok.Data;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 @Data
-public class TokenResponse {
+public class KeycloakTokenResponse {
     @JsonProperty("access_token")
     private String accessToken;
 
