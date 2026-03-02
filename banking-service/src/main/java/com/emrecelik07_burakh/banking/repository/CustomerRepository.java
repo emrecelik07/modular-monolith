@@ -12,4 +12,5 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
 
     Optional<Customer> findByPublicId(UUID publicId);
     boolean existsByPublicId(UUID publicId);
+    Optional<Customer> findByKeycloakUserId(String keycloakUserId);
 }

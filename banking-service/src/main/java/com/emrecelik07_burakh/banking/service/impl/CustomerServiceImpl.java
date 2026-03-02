@@ -4,9 +4,11 @@ import com.emrecelik07_burakh.banking.dto.customer.CreateCustomerRequest;
 import com.emrecelik07_burakh.banking.dto.customer.CustomerResponse;
 import com.emrecelik07_burakh.banking.dto.customer.UpdateCustomerRequest;
 import com.emrecelik07_burakh.banking.entities.Customer;
+import com.emrecelik07_burakh.banking.exception.BusinessException;
 import com.emrecelik07_burakh.banking.exception.ResourceNotFoundException;
 import com.emrecelik07_burakh.banking.repository.CustomerRepository;
 import com.emrecelik07_burakh.banking.service.CustomerService;
+import com.emrecelik07_burakh.banking.util.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,7 +25,15 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     public CustomerResponse createCustomer(CreateCustomerRequest request) {
+        String keycloakUserId = SecurityUtils.getCurrentKeycloakUserId();
+
+        // Prevent duplicate: one Keycloak user = one banking Customer
+        if (customerRepository.findByKeycloakUserId(keycloakUserId).isPresent()) {
+            throw new BusinessException("A customer profile already exists for this user");
+        }
+
         Customer customer = Customer.builder()
+                .keycloakUserId(keycloakUserId)
                 .fullName(request.fullName())
                 .email(request.email())
                 .phoneNumber(request.phoneNumber())
@@ -40,13 +50,18 @@ public class CustomerServiceImpl implements CustomerService {
         Customer customer = customerRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer", "publicId", publicId));
 
+        verifyOwnership(customer);
+
         return CustomerResponse.fromEntity(customer);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<CustomerResponse> getAllCustomers() {
-        return customerRepository.findAll()
+        // Returns only the current user's customer profile
+        String keycloakUserId = SecurityUtils.getCurrentKeycloakUserId();
+
+        return customerRepository.findByKeycloakUserId(keycloakUserId)
                 .stream()
                 .map(CustomerResponse::fromEntity)
                 .toList();
@@ -57,9 +72,18 @@ public class CustomerServiceImpl implements CustomerService {
         Customer customer = customerRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer", "publicId", publicId));
 
+        verifyOwnership(customer);
+
         customer.setPhoneNumber(request.phoneNumber());
         Customer updatedCustomer = customerRepository.save(customer);
 
         return CustomerResponse.fromEntity(updatedCustomer);
+    }
+
+    private void verifyOwnership(Customer customer) {
+        String currentUserId = SecurityUtils.getCurrentKeycloakUserId();
+        if (!currentUserId.equals(customer.getKeycloakUserId())) {
+            throw new BusinessException("You do not have permission to access this resource");
+        }
     }
 }

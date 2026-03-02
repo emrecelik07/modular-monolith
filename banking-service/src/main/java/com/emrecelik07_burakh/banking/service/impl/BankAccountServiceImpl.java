@@ -4,10 +4,12 @@ import com.emrecelik07_burakh.banking.dto.bank_account.BankAccountResponse;
 import com.emrecelik07_burakh.banking.dto.bank_account.CreateBankAccountRequest;
 import com.emrecelik07_burakh.banking.entities.BankAccount;
 import com.emrecelik07_burakh.banking.entities.Customer;
+import com.emrecelik07_burakh.banking.exception.BusinessException;
 import com.emrecelik07_burakh.banking.exception.ResourceNotFoundException;
 import com.emrecelik07_burakh.banking.repository.BankAccountRepository;
 import com.emrecelik07_burakh.banking.repository.CustomerRepository;
 import com.emrecelik07_burakh.banking.service.BankAccountService;
+import com.emrecelik07_burakh.banking.util.SecurityUtils;
 import com.emrecelik07_burakh.banking.util.UniqueGeneratorHelper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -31,6 +33,8 @@ public class BankAccountServiceImpl implements BankAccountService {
 
         Customer customer = customerRepository.findByPublicId(request.customerPublicId())
                 .orElseThrow(() -> new ResourceNotFoundException("Customer", "publicId", request.customerPublicId()));
+
+        verifyCustomerOwnership(customer);
 
         String accountNumber = UniqueGeneratorHelper.generateUniqueValue(
                 () -> generateRandomNumber(10),
@@ -61,15 +65,18 @@ public class BankAccountServiceImpl implements BankAccountService {
         BankAccount bankAccount = bankAccountRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new ResourceNotFoundException("BankAccount", "publicId", publicId));
 
+        verifyAccountOwnership(bankAccount);
+
         return BankAccountResponse.fromEntity(bankAccount);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<BankAccountResponse> getAccountsByCustomerPublicId(UUID customerPublicId) {
-        if (!customerRepository.existsByPublicId(customerPublicId)) {
-            throw new ResourceNotFoundException("Customer", "publicId", customerPublicId);
-        }
+        Customer customer = customerRepository.findByPublicId(customerPublicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer", "publicId", customerPublicId));
+
+        verifyCustomerOwnership(customer);
 
         return bankAccountRepository.findByCustomerPublicId(customerPublicId)
                 .stream()
@@ -83,6 +90,19 @@ public class BankAccountServiceImpl implements BankAccountService {
         BankAccount bankAccount = bankAccountRepository.findByIban(iban)
                 .orElseThrow(() -> new ResourceNotFoundException("BankAccount", "iban", iban));
 
+        verifyAccountOwnership(bankAccount);
+
         return BankAccountResponse.fromEntity(bankAccount);
+    }
+
+    private void verifyCustomerOwnership(Customer customer) {
+        String currentUserId = SecurityUtils.getCurrentKeycloakUserId();
+        if (!currentUserId.equals(customer.getKeycloakUserId())) {
+            throw new BusinessException("You do not have permission to access this resource");
+        }
+    }
+
+    private void verifyAccountOwnership(BankAccount bankAccount) {
+        verifyCustomerOwnership(bankAccount.getCustomer());
     }
 }

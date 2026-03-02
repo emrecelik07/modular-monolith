@@ -11,22 +11,26 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        @Bean
+        public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
-        http
-                // TODO: PRODUCTION - Consider enabling CSRF for cookie-based endpoints (/refresh)
-                .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(auth -> auth
-                        // TODO: PRODUCTION - Consider removing Swagger endpoints from public access
-                        .requestMatchers("/api/auth/register/**", "/api/auth/login/**", "/api/auth/refresh/**",
-                                "/api/auth/logout/**", "/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html")
-                        .permitAll()
-                        .anyRequest().authenticated())
-                // Validate JWT Tokens from Authorization header (Bearer token)
-                .oauth2ResourceServer(oauth2 -> oauth2
-                        .jwt(Customizer.withDefaults()));
+                http
+                                // TODO: PRODUCTION - Consider enabling CSRF for cookie-based endpoints
+                                // (/refresh)
+                                .csrf(csrf -> csrf.disable())
+                                .authorizeHttpRequests(auth -> auth
+                                                // TODO: PRODUCTION - Consider removing Swagger endpoints from public
+                                                // access
+                                                .requestMatchers("/api/auth/register/**", "/api/auth/login/**",
+                                                                "/api/auth/refresh/**",
+                                                                "/api/auth/logout/**", "/swagger-ui/**",
+                                                                "/v3/api-docs/**", "/swagger-ui.html")
+                                                .permitAll()
+                                                .anyRequest().authenticated())
+                                // Validate JWT Tokens from Authorization header (Bearer token)
+                                .oauth2ResourceServer(oauth2 -> oauth2
+                                                .jwt(Customizer.withDefaults()));
 
-        return http.build();
-    }
+                return http.build();
+        }
 }
