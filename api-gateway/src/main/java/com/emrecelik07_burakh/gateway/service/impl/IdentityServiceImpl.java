@@ -10,13 +10,15 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
+import jakarta.servlet.http.Cookie;
 import jakarta.ws.rs.core.Response;
 
 import com.emrecelik07_burakh.gateway.config.KeycloakAdminConfig;
+import com.emrecelik07_burakh.gateway.constants.KeycloakConstants;
 import com.emrecelik07_burakh.gateway.model.dto.request.LoginRequest;
 import com.emrecelik07_burakh.gateway.model.dto.request.LogoutRequest;
 import com.emrecelik07_burakh.gateway.model.dto.request.RegisterRequest;
-import com.emrecelik07_burakh.gateway.model.dto.response.TokenResponse;
+import com.emrecelik07_burakh.gateway.model.dto.response.KeycloakTokenResponse;
 import com.emrecelik07_burakh.gateway.service.IdentityService;
 
 import lombok.RequiredArgsConstructor;
@@ -31,7 +33,7 @@ public class IdentityServiceImpl implements IdentityService {
     private final RestTemplate restTemplate;
 
     @Override
-    public TokenResponse login(LoginRequest request) {
+    public KeycloakTokenResponse login(LoginRequest request) {
         try {
             // Create headers and body for login POST request
             HttpHeaders headers = new HttpHeaders();
@@ -45,11 +47,13 @@ public class IdentityServiceImpl implements IdentityService {
             body.add("password", request.getPassword());
 
             HttpEntity<MultiValueMap<String, String>> entity = new HttpEntity<>(body, headers);
-            String tokenUrl = keycloakAdminConfig.getServerUrl() + "/realms/" + keycloakAdminConfig.getRealm()
-                    + "/protocol/openid-connect/token";
+
+            String tokenUrl = KeycloakConstants.getTokenUrl(keycloakAdminConfig.getServerUrl(),
+                    keycloakAdminConfig.getRealm());
 
             // Receive response
-            ResponseEntity<TokenResponse> response = restTemplate.postForEntity(tokenUrl, entity, TokenResponse.class);
+            ResponseEntity<KeycloakTokenResponse> response = restTemplate.postForEntity(tokenUrl, entity,
+                    KeycloakTokenResponse.class);
 
             return response.getBody();
 
@@ -99,6 +103,32 @@ public class IdentityServiceImpl implements IdentityService {
     }
 
     @Override
+    public KeycloakTokenResponse refreshToken(String refreshToken) {
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+
+            MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
+            body.add("grant_type", "refresh_token");
+            body.add("refresh_token", refreshToken);
+            body.add("client_id", keycloakAdminConfig.getClientId());
+            body.add("client_secret", keycloakAdminConfig.getClientSecret());
+
+            HttpEntity<MultiValueMap<String, String>> entity = new HttpEntity<>(body, headers);
+            String tokenUrl = KeycloakConstants.getTokenUrl(
+                    keycloakAdminConfig.getServerUrl(),
+                    keycloakAdminConfig.getRealm());
+
+            ResponseEntity<KeycloakTokenResponse> response = restTemplate.postForEntity(tokenUrl, entity,
+                    KeycloakTokenResponse.class);
+            return response.getBody();
+        } catch (Exception e) {
+            log.error("Token refresh failed", e);
+            throw new RuntimeException("Token refresh failed");
+        }
+    }
+
+    @Override
     public void logout(LogoutRequest request) {
         try {
             HttpHeaders headers = new HttpHeaders();
@@ -110,8 +140,8 @@ public class IdentityServiceImpl implements IdentityService {
             body.add("refresh_token", request.getRefreshToken());
 
             HttpEntity<MultiValueMap<String, String>> entity = new HttpEntity<>(body, headers);
-            String logoutUrl = keycloakAdminConfig.getServerUrl() + "/realms/" +
-                    keycloakAdminConfig.getRealm() + "/protocol/openid-connect/logout";
+            String logoutUrl = KeycloakConstants.getLogoutUrl(keycloakAdminConfig.getServerUrl(),
+                    keycloakAdminConfig.getRealm());
 
             restTemplate.postForEntity(logoutUrl, entity, Void.class);
             log.info("User logged out successfully");
@@ -120,5 +150,4 @@ public class IdentityServiceImpl implements IdentityService {
             throw new RuntimeException("Logout failed");
         }
     }
-
 }

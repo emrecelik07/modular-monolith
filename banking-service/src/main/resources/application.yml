@@ -4,9 +4,11 @@ server:
 spring:
   application:
     name: banking-service
+
   docker:
     compose:
       enabled: false
+
   cloud:
     config:
       enabled: false

@@ -23,14 +23,18 @@ spring:
                 - Path=/api/v1/customers/**,/api/v1/accounts/**,/api/v1/transactions/**
 
   datasource:
+    # TODO: PRODUCTION - Change to production database URL (remove localhost)
     url: jdbc:postgresql://localhost:5433/identity_db
+    # TODO: PRODUCTION - Use environment variables or secrets manager
     username: admin
     password: changemeinprod!
     driver-class-name: org.postgresql.Driver
 
   jpa:
     hibernate:
+      # TODO: PRODUCTION - Change to 'validate' or 'none' (never use 'update' in production)
       ddl-auto: update
+    # TODO: PRODUCTION - Set to false to avoid logging SQL queries
     show-sql: true
     properties:
       hibernate:
@@ -48,18 +52,22 @@ spring:
               - profile
               - email
             authorization-grant-type: authorization_code
+            # TODO: PRODUCTION - Change to production domain (https://yourdomain.com/login/oauth2/code/keycloak)
             redirect-uri: "http://localhost:8080/login/oauth2/code/keycloak"
 
         provider:
           keycloak:
+            # TODO: PRODUCTION - Change to production Keycloak URL with HTTPS
             issuer-uri: http://localhost:8082/realms/corebanking-demo
             user-name-attribute: preferred_username
 
       resourceserver:
         jwt:
+          # TODO: PRODUCTION - Change to production Keycloak URL with HTTPS
           issuer-uri: http://localhost:8082/realms/corebanking-demo
           # jwk-set-uri: http://localhost:8082/realms/corebanking-demo/protocol/openid-connect/certs
 
+# TODO: PRODUCTION - Change to production Keycloak URL with HTTPS and use environment variables for secrets
 keycloak-admin:
   auth-server-url: http://localhost:8082
   realm: corebanking-demo
