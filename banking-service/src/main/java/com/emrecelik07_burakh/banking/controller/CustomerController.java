@@ -4,6 +4,8 @@ import com.emrecelik07_burakh.banking.dto.customer.CreateCustomerRequest;
 import com.emrecelik07_burakh.banking.dto.customer.CustomerResponse;
 import com.emrecelik07_burakh.banking.dto.customer.UpdateCustomerRequest;
 import com.emrecelik07_burakh.banking.service.CustomerService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -16,26 +18,31 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/v1/customers")
 @RequiredArgsConstructor
+@Tag(name = "Customers", description = "Customer management endpoints")
 public class CustomerController {
 
     private final CustomerService customerService;
 
     @PostMapping
+    @Operation(summary = "Create customer", description = "Create a new customer profile linked to the authenticated user")
     public ResponseEntity<CustomerResponse> createCustomer(@Valid @RequestBody CreateCustomerRequest request) {
         return new ResponseEntity<>(customerService.createCustomer(request), HttpStatus.CREATED);
     }
 
     @GetMapping
+    @Operation(summary = "Get my customers", description = "Get customer profiles belonging to the authenticated user")
     public ResponseEntity<List<CustomerResponse>> getAllCustomers() {
         return ResponseEntity.ok(customerService.getAllCustomers());
     }
 
     @GetMapping("/{publicId}")
+    @Operation(summary = "Get customer by ID", description = "Get a specific customer by public ID (ownership required)")
     public ResponseEntity<CustomerResponse> getCustomerByPublicId(@PathVariable UUID publicId) {
         return ResponseEntity.ok(customerService.getCustomerByPublicId(publicId));
     }
 
     @PutMapping("/{publicId}")
+    @Operation(summary = "Update customer", description = "Update customer details (ownership required)")
     public ResponseEntity<CustomerResponse> updateCustomer(
             @PathVariable UUID publicId,
             @Valid @RequestBody UpdateCustomerRequest request) {

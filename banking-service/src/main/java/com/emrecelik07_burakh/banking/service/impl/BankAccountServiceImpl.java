@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -38,13 +39,11 @@ public class BankAccountServiceImpl implements BankAccountService {
 
         String accountNumber = UniqueGeneratorHelper.generateUniqueValue(
                 () -> generateRandomNumber(10),
-                bankAccountRepository::existsByBankAccountNumber
-        );
+                bankAccountRepository::existsByBankAccountNumber);
 
         String iban = UniqueGeneratorHelper.generateUniqueValue(
                 () -> "TR" + generateRandomNumber(24),
-                bankAccountRepository::existsByIban
-        );
+                bankAccountRepository::existsByIban);
 
         BankAccount bankAccount = BankAccount.builder()
                 .bankAccountNumber(accountNumber)
@@ -93,6 +92,36 @@ public class BankAccountServiceImpl implements BankAccountService {
         verifyAccountOwnership(bankAccount);
 
         return BankAccountResponse.fromEntity(bankAccount);
+    }
+
+    @Override
+    public BankAccountResponse deposit(UUID publicId, BigDecimal amount) {
+        BankAccount bankAccount = bankAccountRepository.findByPublicIdForUpdate(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("BankAccount", "publicId", publicId));
+
+        verifyAccountOwnership(bankAccount);
+
+        bankAccount.setBalance(bankAccount.getBalance().add(amount));
+        BankAccount savedAccount = bankAccountRepository.save(bankAccount);
+
+        return BankAccountResponse.fromEntity(savedAccount);
+    }
+
+    @Override
+    public BankAccountResponse withdraw(UUID publicId, BigDecimal amount) {
+        BankAccount bankAccount = bankAccountRepository.findByPublicIdForUpdate(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("BankAccount", "publicId", publicId));
+
+        verifyAccountOwnership(bankAccount);
+
+        if (bankAccount.getBalance().compareTo(amount) < 0) {
+            throw new BusinessException("Insufficient balance");
+        }
+
+        bankAccount.setBalance(bankAccount.getBalance().subtract(amount));
+        BankAccount savedAccount = bankAccountRepository.save(bankAccount);
+
+        return BankAccountResponse.fromEntity(savedAccount);
     }
 
     private void verifyCustomerOwnership(Customer customer) {
