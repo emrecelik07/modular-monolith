@@ -16,13 +16,20 @@ import java.util.UUID;
 public interface BankAccountRepository extends JpaRepository<BankAccount, Long> {
 
     boolean existsByBankAccountNumber(String bankAccountNumber);
+
     boolean existsByIban(String iban);
 
     Optional<BankAccount> findByPublicId(UUID publicId);
+
     List<BankAccount> findByCustomerPublicId(UUID customerPublicId);
+
     Optional<BankAccount> findByIban(String iban);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT ba FROM BankAccount ba WHERE ba.iban = :iban")
     Optional<BankAccount> findByIbanWithLock(@Param("iban") String iban);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT ba FROM BankAccount ba WHERE ba.publicId = :publicId")
+    Optional<BankAccount> findByPublicIdForUpdate(@Param("publicId") UUID publicId);
 }
