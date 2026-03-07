@@ -9,10 +9,13 @@ import com.emrecelik07_burakh.banking.exception.ResourceNotFoundException;
 import com.emrecelik07_burakh.banking.repository.CustomerRepository;
 import com.emrecelik07_burakh.banking.service.CustomerService;
 import com.emrecelik07_burakh.banking.util.SecurityUtils;
+import com.emrecelik07_burakh.common.event.CustomerCreatedEvent;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,6 +25,7 @@ import java.util.UUID;
 public class CustomerServiceImpl implements CustomerService {
 
     private final CustomerRepository customerRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     public CustomerResponse createCustomer(CreateCustomerRequest request) {
@@ -40,6 +44,13 @@ public class CustomerServiceImpl implements CustomerService {
                 .build();
 
         Customer savedCustomer = customerRepository.save(customer);
+
+        eventPublisher.publishEvent(new CustomerCreatedEvent(
+                savedCustomer.getPublicId(),
+                savedCustomer.getFullName(),
+                savedCustomer.getEmail(),
+                savedCustomer.getKeycloakUserId(),
+                LocalDateTime.now()));
 
         return CustomerResponse.fromEntity(savedCustomer);
     }
