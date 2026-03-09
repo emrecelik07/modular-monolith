@@ -9,9 +9,5 @@ import com.emrecelik07_burakh.gateway.model.entity.User;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, UUID> {
-    boolean existsByUsername(String username);
-
-    boolean existsByEmail(String email);
-
-    User findByUsername(String username);
+    User findByKeycloakUserId(String keycloakUserId);
 }
