@@ -11,11 +11,15 @@ import com.emrecelik07_burakh.banking.repository.CustomerRepository;
 import com.emrecelik07_burakh.banking.service.BankAccountService;
 import com.emrecelik07_burakh.banking.util.SecurityUtils;
 import com.emrecelik07_burakh.banking.util.UniqueGeneratorHelper;
+import com.emrecelik07_burakh.common.event.DepositCompletedEvent;
+import com.emrecelik07_burakh.common.event.WithdrawCompletedEvent;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -28,6 +32,7 @@ public class BankAccountServiceImpl implements BankAccountService {
 
     private final BankAccountRepository bankAccountRepository;
     private final CustomerRepository customerRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     public BankAccountResponse createBankAccount(CreateBankAccountRequest request) {
@@ -104,6 +109,13 @@ public class BankAccountServiceImpl implements BankAccountService {
         bankAccount.setBalance(bankAccount.getBalance().add(amount));
         BankAccount savedAccount = bankAccountRepository.save(bankAccount);
 
+        eventPublisher.publishEvent(new DepositCompletedEvent(
+                savedAccount.getPublicId(),
+                savedAccount.getIban(),
+                amount,
+                savedAccount.getBalance(),
+                LocalDateTime.now()));
+
         return BankAccountResponse.fromEntity(savedAccount);
     }
 
@@ -120,6 +132,13 @@ public class BankAccountServiceImpl implements BankAccountService {
 
         bankAccount.setBalance(bankAccount.getBalance().subtract(amount));
         BankAccount savedAccount = bankAccountRepository.save(bankAccount);
+
+        eventPublisher.publishEvent(new WithdrawCompletedEvent(
+                savedAccount.getPublicId(),
+                savedAccount.getIban(),
+                amount,
+                savedAccount.getBalance(),
+                LocalDateTime.now()));
 
         return BankAccountResponse.fromEntity(savedAccount);
     }
