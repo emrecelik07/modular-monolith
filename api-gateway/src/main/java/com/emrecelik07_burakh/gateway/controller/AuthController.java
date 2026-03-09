@@ -2,8 +2,11 @@ package com.emrecelik07_burakh.gateway.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -11,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.emrecelik07_burakh.gateway.model.dto.request.LoginRequest;
 import com.emrecelik07_burakh.gateway.model.dto.request.LogoutRequest;
 import com.emrecelik07_burakh.gateway.model.dto.request.RegisterRequest;
+import com.emrecelik07_burakh.gateway.model.dto.request.UpdatePasswordRequest;
 import com.emrecelik07_burakh.gateway.model.dto.response.LoginResponse;
 import com.emrecelik07_burakh.gateway.model.dto.response.KeycloakTokenResponse;
 import com.emrecelik07_burakh.gateway.service.IdentityService;
@@ -34,8 +38,12 @@ public class AuthController {
     @PostMapping("/register")
     @Operation(summary = "Register a new user", description = "Create a new user account")
     @SecurityRequirements // No auth required for registration
+
     public ResponseEntity<String> register(@Valid @RequestBody RegisterRequest request) {
+
         identityService.register(request);
+
+        // TODO: login after registration and return tokens instead of just success message (?)
 
         return ResponseEntity.status(HttpStatus.CREATED).body("User registered successfully");
     }
@@ -83,6 +91,7 @@ public class AuthController {
     @PostMapping("/refresh")
     @Operation(summary = "Refresh access token", description = "Get new access token using refresh token from cookie")
     @SecurityRequirements // No auth required for refresh token
+
     public ResponseEntity<?> refreshToken(@CookieValue(name = "REFRESH_TOKEN", required = false) String refreshToken,
             HttpServletResponse response) {
 
@@ -105,9 +114,30 @@ public class AuthController {
                     tokens.getTokenType());
 
             return ResponseEntity.ok(loginResponse);
+
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body("Invalid or expired refresh token");
         }
     }
+
+    @PutMapping("/password")
+    @Operation(summary = "Update password",
+        description = "Update user's password (requires authentication)")
+
+    public ResponseEntity<String> updatePassword(
+            @Valid @RequestBody UpdatePasswordRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        if(request.oldPassword().equals(request.newPassword())) {
+            return ResponseEntity.badRequest().body("New password cannot be the same as old password");
+        }
+
+        String keycloakUserId = jwt.getSubject(); // Get keycloak user ID from token
+
+        identityService.updatePassword(keycloakUserId, request);
+
+        return ResponseEntity.ok("Password updated successfully");
+    }
+
 }
