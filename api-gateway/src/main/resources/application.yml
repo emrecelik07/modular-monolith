@@ -59,12 +59,13 @@ spring:
       #       issuer-uri: http://localhost:8082/realms/corebanking-demo
       #       user-name-attribute: preferred_username
 
-      # OAuth2 Resource Server - Validates JWT tokens from Authorization header
+      # OAuth2 Resource Server - Validates tokens via Keycloak introspection
       resourceserver:
-        jwt:
-          # TODO: PRODUCTION - Change to production Keycloak URL with HTTPS
-          issuer-uri: http://localhost:8082/realms/corebanking-demo
-          # jwk-set-uri: http://localhost:8082/realms/corebanking-demo/protocol/openid-connect/certs
+        opaquetoken:
+        # TODO: Will be changed in production
+          introspection-uri: http://localhost:8082/realms/corebanking-demo/protocol/openid-connect/token/introspect
+          client-id: spring-client
+          client-secret: ${KEYCLOAK_CLIENT_SECRET:CHANGEMEINPROD}
 
 # TODO: PRODUCTION - Change to production Keycloak URL with HTTPS and use environment variables for secrets
 keycloak-admin:

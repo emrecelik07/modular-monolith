@@ -33,7 +33,7 @@ public class SecurityConfig {
                                                 .anyRequest().authenticated())
                                 // MODE 1: Validates JWT tokens from Authorization header (for APIs)
                                 .oauth2ResourceServer(oauth2 -> oauth2
-                                                .jwt(Customizer.withDefaults()));
+                                                .opaqueToken(Customizer.withDefaults()));
                                 // MODE 2: Enables browser-based login flow (Hybrid)
                                 // TODO: PRODUCTION - Consider removing formLogin and oauth2Login for pure API gateway (?)
                                 // .oauth2Login(Customizer.withDefaults());

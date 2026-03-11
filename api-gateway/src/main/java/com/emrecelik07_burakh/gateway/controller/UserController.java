@@ -2,7 +2,7 @@ package com.emrecelik07_burakh.gateway.controller;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.core.OAuth2AuthenticatedPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,18 +22,18 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping("/me")
-    public ResponseEntity<GetUserResponse> getById(@AuthenticationPrincipal Jwt jwt) {
+    public ResponseEntity<GetUserResponse> getById(@AuthenticationPrincipal OAuth2AuthenticatedPrincipal principal) {
         
-        String keycloakUserId = jwt.getSubject(); // Get keycloak user ID from token
+        String keycloakUserId = principal.getAttribute("sub"); // Get keycloak user ID from token
 
         return new ResponseEntity<GetUserResponse>
         (userService.getUserByKeycloakUserId(keycloakUserId), HttpStatus.OK);
     }
 
     @DeleteMapping("/me")
-    public ResponseEntity<String> deleteUser(@AuthenticationPrincipal Jwt jwt) {
+    public ResponseEntity<String> deleteUser(@AuthenticationPrincipal OAuth2AuthenticatedPrincipal principal) {
         
-        String keycloakUserId = jwt.getSubject();
+        String keycloakUserId = principal.getAttribute("sub");
         
         userService.deleteUser(keycloakUserId);
         return new ResponseEntity<>("User deleted successfully", HttpStatus.OK);
