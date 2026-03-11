@@ -2,6 +2,7 @@ package com.emrecelik07_burakh.gateway.repository;
 
 import java.util.Collections;
 
+import org.keycloak.admin.client.Keycloak;
 import org.keycloak.admin.client.CreatedResponseUtil;
 import org.keycloak.representations.idm.CredentialRepresentation;
 import org.keycloak.representations.idm.UserRepresentation;
@@ -29,6 +30,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class KeycloakRepository {
 
+    private final Keycloak keycloak;
     private final KeycloakAdminConfig keycloakAdminConfig;
     private final RestTemplate restTemplate;
 
@@ -79,7 +81,7 @@ public class KeycloakRepository {
 
         user.setCredentials(Collections.singletonList(credential));
 
-        Response response = keycloakAdminConfig.keycloak().realm(keycloakAdminConfig.getRealm()).users()
+        Response response = keycloak.realm(keycloakAdminConfig.getRealm()).users()
                 .create(user);
 
         // Step 3: Check the response, rollback if != 201
@@ -91,15 +93,6 @@ public class KeycloakRepository {
         }
 
         return CreatedResponseUtil.getCreatedId(response);
-    }
-
-    public UserRepresentation getUserById(String keycloakUserId) {
-        return keycloakAdminConfig.keycloak().realm(keycloakAdminConfig.getRealm()).users().get(keycloakUserId)
-                .toRepresentation();
-    }
-
-    public void deleteUser(String keycloakUserId) {
-        keycloakAdminConfig.keycloak().realm(keycloakAdminConfig.getRealm()).users().get(keycloakUserId).remove();
     }
 
     public KeycloakTokenResponse refreshToken(String refreshToken) {
@@ -187,10 +180,20 @@ public class KeycloakRepository {
         newCredential.setValue(newPassword);
         newCredential.setTemporary(false);
 
-        keycloakAdminConfig.keycloak()
+        keycloak
                 .realm(keycloakAdminConfig.getRealm())
                 .users()
                 .get(keycloakUserId)
                 .resetPassword(newCredential);
     }
+
+    public void deleteUserByKeycloakId(String keycloakUserId) {
+        try {
+            keycloak.realm(keycloakAdminConfig.getRealm()).users().get(keycloakUserId).remove();
+            log.info("Successfully deleted Keycloak user with ID: {}", keycloakUserId);
+        } catch (Exception e) {
+            log.error("Failed to delete Keycloak user with ID: {}", keycloakUserId, e);
+        }
+    }
+
 }

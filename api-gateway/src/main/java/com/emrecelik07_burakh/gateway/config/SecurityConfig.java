@@ -19,17 +19,24 @@ public class SecurityConfig {
                                 // (/refresh)
                                 .csrf(csrf -> csrf.disable())
                                 .authorizeHttpRequests(auth -> auth
-                                                // TODO: PRODUCTION - Consider removing Swagger endpoints from public
-                                                // access
-                                                .requestMatchers("/api/auth/register/**", "/api/auth/login/**",
-                                                                "/api/auth/refresh/**",
-                                                                "/api/auth/logout/**", "/swagger-ui/**",
-                                                                "/v3/api-docs/**", "/swagger-ui.html")
+                                                // TODO: PRODUCTION - Consider removing Swagger endpoints from public access
+                                                .requestMatchers(
+                                                                "/api/auth/register",
+                                                                "/api/auth/login",
+                                                                "/api/auth/refresh",
+                                                                "/api/auth/logout",
+                                                                "/swagger-ui/**",
+                                                                "/v3/api-docs/**",
+                                                                "/swagger-ui.html"
+                                                        )
                                                 .permitAll()
                                                 .anyRequest().authenticated())
-                                // Validate JWT Tokens from Authorization header (Bearer token)
+                                // MODE 1: Validates JWT tokens from Authorization header (for APIs)
                                 .oauth2ResourceServer(oauth2 -> oauth2
                                                 .jwt(Customizer.withDefaults()));
+                                // MODE 2: Enables browser-based login flow (Hybrid)
+                                // TODO: PRODUCTION - Consider removing formLogin and oauth2Login for pure API gateway (?)
+                                // .oauth2Login(Customizer.withDefaults());
 
                 return http.build();
         }
