@@ -25,6 +25,7 @@ public class UserMapper {
         return User.builder()
                 .id(UUID.randomUUID())
                 .keycloakUserId(request.KeycloakId())
+                .username(request.username())
                 .fullName(request.firstName() + " " + request.lastName())
                 .email(request.email())
                 .phoneNumber(request.phoneNumber())
@@ -34,6 +35,7 @@ public class UserMapper {
     public static GetUserResponse toGetUserResponse(User user) {
         return new GetUserResponse(
                 user.getId(),
+                user.getUsername(),
                 user.getFullName(),
                 user.getEmail(),
                 user.getPhoneNumber()

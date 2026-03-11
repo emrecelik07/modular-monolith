@@ -44,6 +44,7 @@ public class AuthController {
         identityService.register(request);
 
         // TODO: login after registration and return tokens instead of just success message (?)
+        // TODO: Send CreateCustomerRequest to banking service
 
         return ResponseEntity.status(HttpStatus.CREATED).body("User registered successfully");
     }
@@ -124,14 +125,9 @@ public class AuthController {
     @PutMapping("/password")
     @Operation(summary = "Update password",
         description = "Update user's password (requires authentication)")
-
     public ResponseEntity<String> updatePassword(
             @Valid @RequestBody UpdatePasswordRequest request,
             @AuthenticationPrincipal Jwt jwt) {
-
-        if(request.oldPassword().equals(request.newPassword())) {
-            return ResponseEntity.badRequest().body("New password cannot be the same as old password");
-        }
 
         String keycloakUserId = jwt.getSubject(); // Get keycloak user ID from token
 

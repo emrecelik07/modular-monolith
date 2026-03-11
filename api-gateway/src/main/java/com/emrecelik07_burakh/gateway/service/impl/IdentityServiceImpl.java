@@ -1,25 +1,14 @@
 package com.emrecelik07_burakh.gateway.service.impl;
-
-import java.util.Collections;
-
-import org.keycloak.admin.client.CreatedResponseUtil;
-import org.keycloak.representations.idm.CredentialRepresentation;
-import org.keycloak.representations.idm.UserRepresentation;
-import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
-import org.springframework.web.client.RestTemplate;
-
-import com.emrecelik07_burakh.gateway.config.KeycloakAdminConfig;
-import com.emrecelik07_burakh.gateway.constants.KeycloakConstants;
+import com.emrecelik07_burakh.gateway.exception.AuthenticationException;
 import com.emrecelik07_burakh.gateway.mapper.UserMapper;
 import com.emrecelik07_burakh.gateway.model.dto.request.LoginRequest;
 import com.emrecelik07_burakh.gateway.model.dto.request.LogoutRequest;
 import com.emrecelik07_burakh.gateway.model.dto.request.RegisterRequest;
 import com.emrecelik07_burakh.gateway.model.dto.request.UpdatePasswordRequest;
 import com.emrecelik07_burakh.gateway.model.dto.response.KeycloakTokenResponse;
+import com.emrecelik07_burakh.gateway.model.entity.User;
 import com.emrecelik07_burakh.gateway.repository.KeycloakRepository;
 import com.emrecelik07_burakh.gateway.service.IdentityService;
 import com.emrecelik07_burakh.gateway.service.UserService;
@@ -59,7 +48,7 @@ public class IdentityServiceImpl implements IdentityService {
                 // Compensating transaction: Delete the Keycloak user if database save fails
                 log.error("Database save failed. Rolling back Keycloak user: {}", keycloakUserId, dbException);
                 try {
-                    keycloakRepository.deleteUser(keycloakUserId);
+                    keycloakRepository.deleteUserByKeycloakId(keycloakUserId);
                     log.info("Successfully deleted Keycloak user: {}", keycloakUserId);
 
                 } catch (Exception deleteException) {
@@ -79,7 +68,7 @@ public class IdentityServiceImpl implements IdentityService {
             // If Keycloak user was created, try to delete it
             if (keycloakUserId != null) {
                 try {
-                    keycloakRepository.deleteUser(keycloakUserId);
+                    keycloakRepository.deleteUserByKeycloakId(keycloakUserId);
                     log.info("Successfully deleted Keycloak user during error handling: {}", keycloakUserId);
                 } catch (Exception deleteException) {
                     log.error("Failed to delete Keycloak user during error handling: {}", keycloakUserId,
@@ -95,7 +84,6 @@ public class IdentityServiceImpl implements IdentityService {
     public KeycloakTokenResponse refreshToken(String refreshToken) {
 
         return keycloakRepository.refreshToken(refreshToken);
-    
     }
 
     @Override
@@ -105,24 +93,29 @@ public class IdentityServiceImpl implements IdentityService {
 
     @Override
     public void updatePassword(String keycloakUserId, UpdatePasswordRequest request) {
-        // Step 1: Check if user exists in Keycloak
-        UserRepresentation user = keycloakRepository.getUserById(keycloakUserId);
-
-        if (user == null) {
-            log.error("User not found in Keycloak with ID: {}", keycloakUserId);
-            throw new RuntimeException("User not found");
+        // Validate that old and new passwords are different
+        if (request.oldPassword().equals(request.newPassword())) {
+            throw new IllegalArgumentException("New password must be different from the current password");
         }
 
-        log.info("Found user in Keycloak: {}", user.getUsername());
+        // Step 1: Get user from local database (no Keycloak permission needed!)
+        User user = userService.getUserEntityByKeycloakId(keycloakUserId);
 
-        // Step 2: Verify the old password is correct by attempting to login
+        log.info("Found user: {}", user.getUsername());
+
+        // Step 2: Verify the old password is correct by attempting to authenticate
         if (!keycloakRepository.verifyPassword(user.getUsername(), request.oldPassword())) {
-            throw new RuntimeException("Current password is incorrect");
+            log.warn("Password verification failed for user: {}", user.getUsername());
+            throw new AuthenticationException("Current password is incorrect");
         }
 
         // Step 3: Update to the new password
-        keycloakRepository.updatePassword(keycloakUserId, request.newPassword());
-
-        log.info("Password updated successfully for user: {}", user.getUsername());
+        try {
+            keycloakRepository.updatePassword(keycloakUserId, request.newPassword());
+            log.info("Password updated successfully for user: {}", user.getUsername());
+        } catch (Exception e) {
+            log.error("Failed to update password for user: {}", user.getUsername(), e);
+            throw new RuntimeException("Failed to update password. Please try again later.", e);
+        }
     }
 }

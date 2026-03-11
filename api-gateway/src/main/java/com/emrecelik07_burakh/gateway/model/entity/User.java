@@ -31,6 +31,9 @@ public class User {
     @Column(unique = true)
     private String keycloakUserId;
 
+    @Column(nullable = false, unique = true, length = 50)
+    private String username;
+
     @Column(nullable = false, length = 100)
     private String fullName;
 

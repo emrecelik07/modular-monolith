@@ -42,25 +42,24 @@ spring:
 
   security:
     oauth2:
-      client:
-        registration:
-          keycloak:
-            client-id: spring-client
-            client-secret: corebanking-dev-secret-2026
-            scope:
-              - openid
-              - profile
-              - email
-            authorization-grant-type: authorization_code
-            # TODO: PRODUCTION - Change to production domain (https://yourdomain.com/login/oauth2/code/keycloak)
-            redirect-uri: "http://localhost:8080/login/oauth2/code/keycloak"
+      # OAuth2 Client - For browser-based login
+      # client:
+      #   registration:
+      #     keycloak:
+      #       client-id: spring-client
+      #       client-secret: corebanking-dev-secret-2026
+      #       scope:
+      #         - openid
+      #         - profile
+      #         - email
+      #       authorization-grant-type: authorization_code
+      #       redirect-uri: "http://localhost:8080/login/oauth2/code/keycloak"
+      #   provider:
+      #     keycloak:
+      #       issuer-uri: http://localhost:8082/realms/corebanking-demo
+      #       user-name-attribute: preferred_username
 
-        provider:
-          keycloak:
-            # TODO: PRODUCTION - Change to production Keycloak URL with HTTPS
-            issuer-uri: http://localhost:8082/realms/corebanking-demo
-            user-name-attribute: preferred_username
-
+      # OAuth2 Resource Server - Validates JWT tokens from Authorization header
       resourceserver:
         jwt:
           # TODO: PRODUCTION - Change to production Keycloak URL with HTTPS
@@ -72,4 +71,4 @@ keycloak-admin:
   auth-server-url: http://localhost:8082
   realm: corebanking-demo
   client-id: spring-client
-  client-secret: corebanking-dev-secret-2026
+  client-secret: ${KEYCLOAK_CLIENT_SECRET:CHANGEMEINPROD}
