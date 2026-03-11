@@ -3,7 +3,7 @@ package com.emrecelik07_burakh.gateway.controller;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.core.OAuth2AuthenticatedPrincipal;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -127,9 +127,9 @@ public class AuthController {
         description = "Update user's password (requires authentication)")
     public ResponseEntity<String> updatePassword(
             @Valid @RequestBody UpdatePasswordRequest request,
-            @AuthenticationPrincipal Jwt jwt) {
+            @AuthenticationPrincipal OAuth2AuthenticatedPrincipal principal) {
 
-        String keycloakUserId = jwt.getSubject(); // Get keycloak user ID from token
+        String keycloakUserId = principal.getAttribute("sub"); // Get keycloak user ID from token
 
         identityService.updatePassword(keycloakUserId, request);
 
