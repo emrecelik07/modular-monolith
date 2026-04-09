@@ -43,9 +43,6 @@ public class AuthController {
 
         identityService.register(request);
 
-        // TODO: login after registration and return tokens instead of just success message (?)
-        // TODO: Send CreateCustomerRequest to banking service
-
         return ResponseEntity.status(HttpStatus.CREATED).body("User registered successfully");
     }
 

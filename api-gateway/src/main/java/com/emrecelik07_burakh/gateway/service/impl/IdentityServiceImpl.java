@@ -1,6 +1,10 @@
 package com.emrecelik07_burakh.gateway.service.impl;
+
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.emrecelik07_burakh.gateway.client.BankingServiceClient;
 import com.emrecelik07_burakh.gateway.exception.AuthenticationException;
 import com.emrecelik07_burakh.gateway.mapper.UserMapper;
 import com.emrecelik07_burakh.gateway.model.dto.request.LoginRequest;
@@ -16,6 +20,8 @@ import com.emrecelik07_burakh.gateway.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import java.time.LocalDateTime;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -23,6 +29,8 @@ public class IdentityServiceImpl implements IdentityService {
 
     private final UserService userService;
     private final KeycloakRepository keycloakRepository;
+    private final BankingServiceClient bankingServiceClient;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     public KeycloakTokenResponse login(LoginRequest request) {
@@ -39,10 +47,26 @@ public class IdentityServiceImpl implements IdentityService {
 
             keycloakUserId = keycloakRepository.createKeycloakUser(request);
 
-            // Step 5: Create the user in our database with the received Keycloak id
+            // Step 1: Create the user in our identity database
             try {
 
                 userService.createUser(UserMapper.toCreateUserRequest(request, keycloakUserId));
+
+                // Step 2: Create the banking customer profile via HTTP
+                bankingServiceClient.createCustomer(
+                        keycloakUserId,
+                        request.firstName() + " " + request.lastName(),
+                        request.email(),
+                        request.phoneNumber()
+                );
+
+                // Step 3: Publish registration event (consumed locally if notification runs here)
+                eventPublisher.publishEvent(new com.emrecelik07_burakh.common.event.UserRegisteredEvent(
+                        keycloakUserId,
+                        request.username(),
+                        request.email(),
+                        request.firstName() + " " + request.lastName(),
+                        LocalDateTime.now()));
 
             } catch (Exception dbException) {
                 // Compensating transaction: Delete the Keycloak user if database save fails
