@@ -14,9 +14,9 @@ spring:
       enabled: false
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/banking_db
-    username: myuser
-    password: mypassword
+    url: jdbc:postgresql://localhost:5432/${BANKING_DB_NAME:banking_db}
+    username: ${BANKING_DB_USER:myuser}
+    password: ${BANKING_DB_PASSWORD:mypassword}
     driver-class-name: org.postgresql.Driver
 
   jpa:

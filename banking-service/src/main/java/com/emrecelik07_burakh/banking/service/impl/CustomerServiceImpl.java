@@ -3,18 +3,22 @@ package com.emrecelik07_burakh.banking.service.impl;
 import com.emrecelik07_burakh.banking.dto.customer.CreateCustomerRequest;
 import com.emrecelik07_burakh.banking.dto.customer.CustomerResponse;
 import com.emrecelik07_burakh.banking.dto.customer.UpdateCustomerRequest;
+import com.emrecelik07_burakh.banking.entities.BankAccount;
 import com.emrecelik07_burakh.banking.entities.Customer;
+import com.emrecelik07_burakh.banking.enums.CustomerStatus;
 import com.emrecelik07_burakh.banking.exception.BusinessException;
 import com.emrecelik07_burakh.banking.exception.ResourceNotFoundException;
 import com.emrecelik07_burakh.banking.repository.CustomerRepository;
 import com.emrecelik07_burakh.banking.service.CustomerService;
 import com.emrecelik07_burakh.banking.util.SecurityUtils;
 import com.emrecelik07_burakh.common.event.CustomerCreatedEvent;
+import com.emrecelik07_burakh.common.event.CustomerDeactivatedEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -30,29 +34,12 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public CustomerResponse createCustomer(CreateCustomerRequest request) {
         String keycloakUserId = SecurityUtils.getCurrentKeycloakUserId();
+        return createCustomerWithKeycloakId(request, keycloakUserId);
+    }
 
-        // Prevent duplicate: one Keycloak user = one banking Customer
-        if (customerRepository.findByKeycloakUserId(keycloakUserId).isPresent()) {
-            throw new BusinessException("A customer profile already exists for this user");
-        }
-
-        Customer customer = Customer.builder()
-                .keycloakUserId(keycloakUserId)
-                .fullName(request.fullName())
-                .email(request.email())
-                .phoneNumber(request.phoneNumber())
-                .build();
-
-        Customer savedCustomer = customerRepository.save(customer);
-
-        eventPublisher.publishEvent(new CustomerCreatedEvent(
-                savedCustomer.getPublicId(),
-                savedCustomer.getFullName(),
-                savedCustomer.getEmail(),
-                savedCustomer.getKeycloakUserId(),
-                LocalDateTime.now()));
-
-        return CustomerResponse.fromEntity(savedCustomer);
+    @Override
+    public CustomerResponse createCustomerInternal(CreateCustomerRequest request, String keycloakUserId) {
+        return createCustomerWithKeycloakId(request, keycloakUserId);
     }
 
     @Override
@@ -89,6 +76,56 @@ public class CustomerServiceImpl implements CustomerService {
         Customer updatedCustomer = customerRepository.save(customer);
 
         return CustomerResponse.fromEntity(updatedCustomer);
+    }
+
+    @Override
+    public void deactivateCustomerByKeycloakUserId(String keycloakUserId) {
+        Customer customer = customerRepository.findByKeycloakUserId(keycloakUserId)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer", "keycloakUserId", keycloakUserId));
+
+        // Refuse if any account has a non-zero balance
+        boolean hasBalance = customer.getAccounts().stream()
+                .anyMatch(account -> account.getBalance().compareTo(BigDecimal.ZERO) != 0);
+
+        if (hasBalance) {
+            throw new BusinessException(
+                    "Cannot deactivate customer with non-zero balance accounts. Please withdraw or transfer all funds first.");
+        }
+
+        customer.setCustomerStatus(CustomerStatus.CLOSED);
+        customerRepository.save(customer);
+
+        eventPublisher.publishEvent(new CustomerDeactivatedEvent(
+                customer.getPublicId(),
+                customer.getKeycloakUserId(),
+                LocalDateTime.now()));
+    }
+
+    // ── Private helpers ─────────────────────────────────────────────────
+
+    private CustomerResponse createCustomerWithKeycloakId(CreateCustomerRequest request, String keycloakUserId) {
+        // Prevent duplicate: one Keycloak user = one banking Customer
+        if (customerRepository.findByKeycloakUserId(keycloakUserId).isPresent()) {
+            throw new BusinessException("A customer profile already exists for this user");
+        }
+
+        Customer customer = Customer.builder()
+                .keycloakUserId(keycloakUserId)
+                .fullName(request.fullName())
+                .email(request.email())
+                .phoneNumber(request.phoneNumber())
+                .build();
+
+        Customer savedCustomer = customerRepository.save(customer);
+
+        eventPublisher.publishEvent(new CustomerCreatedEvent(
+                savedCustomer.getPublicId(),
+                savedCustomer.getFullName(),
+                savedCustomer.getEmail(),
+                savedCustomer.getKeycloakUserId(),
+                LocalDateTime.now()));
+
+        return CustomerResponse.fromEntity(savedCustomer);
     }
 
     private void verifyOwnership(Customer customer) {

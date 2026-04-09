@@ -11,7 +11,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
-public class SecurityConfig {
+public class BankingSecurityConfig {
 
         @Bean
         public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -23,6 +23,8 @@ public class SecurityConfig {
                                                 .requestMatchers("/actuator/**", "/swagger-ui/**",
                                                                 "/v3/api-docs/**", "/swagger-ui.html")
                                                 .permitAll()
+                                                // Internal endpoints for gateway communication
+                                                .requestMatchers("/api/v1/customers/internal/**").permitAll()
                                                 .anyRequest().authenticated())
                                 .oauth2ResourceServer(oauth2 -> oauth2
                                                 .jwt(Customizer.withDefaults()));

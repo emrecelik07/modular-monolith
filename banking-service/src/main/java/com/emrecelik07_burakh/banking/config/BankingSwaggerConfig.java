@@ -9,12 +9,12 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-public class SwaggerConfig {
+public class BankingSwaggerConfig {
 
     private static final String SECURITY_SCHEME_NAME = "Bearer Authentication";
 
     @Bean
-    public OpenAPI apiInfo() {
+    public OpenAPI bankingApiInfo() {
         return new OpenAPI()
                 .info(new Info()
                         .title("Core Banking Service API")
