@@ -1,8 +1,11 @@
 package com.emrecelik07_burakh.gateway.service.impl;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.emrecelik07_burakh.gateway.client.BankingServiceClient;
+import com.emrecelik07_burakh.common.event.UserDeletedEvent;
 import com.emrecelik07_burakh.gateway.exception.UserNotFoundException;
 import com.emrecelik07_burakh.gateway.mapper.UserMapper;
 import com.emrecelik07_burakh.gateway.model.dto.user.CreateUserRequest;
@@ -15,14 +18,17 @@ import com.emrecelik07_burakh.gateway.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import java.time.LocalDateTime;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
-
     private final KeycloakRepository keycloakRepository;
+    private final BankingServiceClient bankingServiceClient;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     public void createUser(CreateUserRequest request) {
@@ -66,10 +72,14 @@ public class UserServiceImpl implements UserService {
         }
         
         try {
-            // Step 1: Delete from local database first
+            // Step 1: Deactivate banking customer via HTTP (soft-close — refuses if non-zero balance)
+            bankingServiceClient.deactivateCustomer(keycloakUserId);
+            log.info("Banking customer deactivated for Keycloak ID: {}", keycloakUserId);
+
+            // Step 2: Delete from local database
             userRepository.deleteByKeycloakUserId(keycloakUserId);
             
-            // Step 2: Verify deletion was successful
+            // Step 3: Verify deletion was successful
             User deletedUser = userRepository.findByKeycloakUserId(keycloakUserId);
             if (deletedUser != null) {
                 log.error("Failed to delete user from database with Keycloak ID: {}", keycloakUserId);
@@ -78,8 +88,14 @@ public class UserServiceImpl implements UserService {
             
             log.info("User deleted successfully from database with Keycloak ID: {}", keycloakUserId);
             
-            // Step 3: Delete from Keycloak after successful database deletion
+            // Step 4: Delete from Keycloak after successful database deletion
             keycloakRepository.deleteUserByKeycloakId(keycloakUserId);
+
+            // Step 5: Publish deletion event
+            eventPublisher.publishEvent(new UserDeletedEvent(
+                    keycloakUserId,
+                    user.getUsername(),
+                    LocalDateTime.now()));
             
         } catch (UserNotFoundException e) {
             throw e;

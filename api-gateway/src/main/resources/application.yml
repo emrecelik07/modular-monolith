@@ -23,11 +23,9 @@ spring:
                 - Path=/api/v1/customers/**,/api/v1/accounts/**,/api/v1/transactions/**
 
   datasource:
-    # TODO: PRODUCTION - Change to production database URL (remove localhost)
-    url: jdbc:postgresql://localhost:5433/identity_db
-    # TODO: PRODUCTION - Use environment variables or secrets manager
-    username: admin
-    password: changemeinprod!
+    url: jdbc:postgresql://localhost:5433/${IDENTITY_DB_NAME:identity_db}
+    username: ${IDENTITY_DB_USER:admin}
+    password: ${IDENTITY_DB_PASSWORD:changemeinprod!}
     driver-class-name: org.postgresql.Driver
 
   jpa:

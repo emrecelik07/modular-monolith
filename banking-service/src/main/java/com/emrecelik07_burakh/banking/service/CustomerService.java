@@ -9,7 +9,9 @@ import java.util.UUID;
 
 public interface CustomerService {
     CustomerResponse createCustomer(CreateCustomerRequest request);
+    CustomerResponse createCustomerInternal(CreateCustomerRequest request, String keycloakUserId);
     CustomerResponse getCustomerByPublicId(UUID publicId);
     CustomerResponse updateCustomer(UUID publicId, UpdateCustomerRequest request);
     List<CustomerResponse> getAllCustomers();
+    void deactivateCustomerByKeycloakUserId(String keycloakUserId);
 }

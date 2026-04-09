@@ -4,9 +4,9 @@ services:
     image: 'postgres:16-alpine'
     container_name: core-banking-db
     environment:
-      - POSTGRES_USER=myuser
-      - POSTGRES_PASSWORD=mypassword
-      - POSTGRES_DB=banking_db
+      - POSTGRES_USER=${BANKING_DB_USER}
+      - POSTGRES_PASSWORD=${BANKING_DB_PASSWORD}
+      - POSTGRES_DB=${BANKING_DB_NAME}
     ports:
       - '5432:5432'
     volumes:
@@ -28,9 +28,9 @@ services:
     image: 'postgres:16-alpine'
     container_name: core-banking-identity-db
     environment:
-      - POSTGRES_USER=admin
-      - POSTGRES_PASSWORD=changemeinprod!
-      - POSTGRES_DB=identity_db
+      - POSTGRES_USER=${IDENTITY_DB_USER}
+      - POSTGRES_PASSWORD=${IDENTITY_DB_PASSWORD}
+      - POSTGRES_DB=${IDENTITY_DB_NAME}
     ports:
       - '5433:5432'
     volumes:
