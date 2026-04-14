@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -31,12 +32,14 @@ public class CustomerController {
 
     @GetMapping
     @Operation(summary = "Get my customers", description = "Get customer profiles belonging to the authenticated user")
+    @Transactional(readOnly = true)
     public ResponseEntity<List<CustomerResponse>> getAllCustomers() {
         return ResponseEntity.ok(customerService.getAllCustomers());
     }
 
     @GetMapping("/{publicId}")
     @Operation(summary = "Get customer by ID", description = "Get a specific customer by public ID (ownership required)")
+    @Transactional(readOnly = true)
     public ResponseEntity<CustomerResponse> getCustomerByPublicId(@PathVariable UUID publicId) {
         return ResponseEntity.ok(customerService.getCustomerByPublicId(publicId));
     }

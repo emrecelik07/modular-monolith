@@ -1,0 +1,78 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  # TODO: Remove this when docker compose is enabled
+  docker:
+    compose:
+      enabled: false
+
+  cloud:
+    config:
+      enabled: false
+    gateway:
+      server:
+        webmvc:
+          routes: # For routing between modules
+            - id: banking-service
+              uri: http://localhost:8081
+              predicates:
+                - Path=/api/v1/customers/**,/api/v1/accounts/**,/api/v1/transactions/**
+
+  datasource:
+    url: jdbc:postgresql://localhost:5433/${IDENTITY_DB_NAME:identity_db}
+    username: ${IDENTITY_DB_USER:admin}
+    password: ${IDENTITY_DB_PASSWORD:changemeinprod!}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      # TODO: PRODUCTION - Change to 'validate' or 'none' (never use 'update' in production)
+      ddl-auto: update
+    # TODO: PRODUCTION - Set to false to avoid logging SQL queries
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  security:
+    oauth2:
+      # OAuth2 Client - For browser-based login
+      # client:
+      #   registration:
+      #     keycloak:
+      #       client-id: spring-client
+      #       client-secret: corebanking-dev-secret-2026
+      #       scope:
+      #         - openid
+      #         - profile
+      #         - email
+      #       authorization-grant-type: authorization_code
+      #       redirect-uri: "http://localhost:8080/login/oauth2/code/keycloak"
+      #   provider:
+      #     keycloak:
+      #       issuer-uri: http://localhost:8082/realms/corebanking-demo
+      #       user-name-attribute: preferred_username
+
+      # OAuth2 Resource Server - Validates tokens via Keycloak introspection
+      resourceserver:
+        opaquetoken:
+        # TODO: Will be changed in production
+          introspection-uri: http://localhost:8082/realms/corebanking-demo/protocol/openid-connect/token/introspect
+          client-id: spring-client
+          client-secret: ${KEYCLOAK_CLIENT_SECRET:CHANGEMEINPROD}
+
+# TODO: PRODUCTION - Change to production Keycloak URL with HTTPS and use environment variables for secrets
+keycloak-admin:
+  auth-server-url: http://localhost:8082
+  realm: corebanking-demo
+  client-id: spring-client
+  client-secret: ${KEYCLOAK_CLIENT_SECRET:CHANGEMEINPROD}
+
+# Service URLs for inter-service communication
+services:
+  banking-service:
+    url: http://localhost:8081
