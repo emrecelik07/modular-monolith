@@ -3,7 +3,6 @@ package com.emrecelik07_burakh.banking.service.impl;
 import com.emrecelik07_burakh.banking.dto.customer.CreateCustomerRequest;
 import com.emrecelik07_burakh.banking.dto.customer.CustomerResponse;
 import com.emrecelik07_burakh.banking.dto.customer.UpdateCustomerRequest;
-import com.emrecelik07_burakh.banking.entities.BankAccount;
 import com.emrecelik07_burakh.banking.entities.Customer;
 import com.emrecelik07_burakh.banking.enums.CustomerStatus;
 import com.emrecelik07_burakh.banking.exception.BusinessException;

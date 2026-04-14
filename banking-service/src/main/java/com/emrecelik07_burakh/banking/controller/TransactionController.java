@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -30,12 +31,14 @@ public class TransactionController {
 
     @GetMapping("/{publicId}")
     @Operation(summary = "Get transaction by ID", description = "Get a specific transaction by public ID (must be sender or receiver)")
+    @Transactional(readOnly = true)
     public ResponseEntity<TransactionResponse> getTransactionByPublicId(@PathVariable UUID publicId) {
         return ResponseEntity.ok(transactionService.getTransactionByPublicId(publicId));
     }
 
     @GetMapping("/account/{accountPublicId}")
     @Operation(summary = "Get transactions by account", description = "Get all transactions for a bank account (ownership required)")
+    @Transactional(readOnly = true)
     public ResponseEntity<List<TransactionResponse>> getTransactionsByAccountPublicId(
             @PathVariable UUID accountPublicId) {
         return ResponseEntity.ok(transactionService.getTransactionsByAccountPublicId(accountPublicId));
@@ -43,6 +46,7 @@ public class TransactionController {
 
     @GetMapping("/reference/{reference}")
     @Operation(summary = "Get transaction by reference", description = "Get a transaction by its reference number (must be sender or receiver)")
+    @Transactional(readOnly = true)
     public ResponseEntity<TransactionResponse> getTransactionByReference(@PathVariable String reference) {
         return ResponseEntity.ok(transactionService.getTransactionByReference(reference));
     }

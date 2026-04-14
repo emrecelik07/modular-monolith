@@ -10,19 +10,19 @@ import org.springframework.http.*;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import jakarta.ws.rs.core.Response;
 
 import com.emrecelik07_burakh.gateway.config.KeycloakAdminConfig;
 import com.emrecelik07_burakh.gateway.constants.KeycloakConstants;
+import com.emrecelik07_burakh.gateway.exception.AuthenticationException;
 import com.emrecelik07_burakh.gateway.model.dto.request.LoginRequest;
 import com.emrecelik07_burakh.gateway.model.dto.request.LogoutRequest;
 import com.emrecelik07_burakh.gateway.model.dto.request.RegisterRequest;
 import com.emrecelik07_burakh.gateway.model.dto.response.KeycloakTokenResponse;
-import com.emrecelik07_burakh.gateway.repository.KeycloakRepository;
 import com.emrecelik07_burakh.gateway.exception.InvalidTokenException;
-import org.springframework.web.client.HttpClientErrorException;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -60,6 +60,9 @@ public class KeycloakRepository {
 
             return response.getBody();
 
+        } catch (HttpClientErrorException.Unauthorized e) {
+            log.warn("Login failed for user: {} due to invalid credentials", request.getUsername());
+            throw new AuthenticationException("Incorrect username or password");
         } catch (Exception e) {
             log.error("Login failed for user: {}", request.getUsername(), e);
             throw new RuntimeException("Login failed");
