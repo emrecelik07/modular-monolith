@@ -4,9 +4,9 @@ services:
     image: 'postgres:16-alpine'
     container_name: core-banking-db
     environment:
-      - POSTGRES_USER=${BANKING_DB_USER}
-      - POSTGRES_PASSWORD=${BANKING_DB_PASSWORD}
-      - POSTGRES_DB=${BANKING_DB_NAME}
+      POSTGRES_USER: ${BANKING_DB_USER}
+      POSTGRES_DB: ${BANKING_DB_NAME}
+      POSTGRES_PASSWORD: ${BANKING_DB_PASSWORD}
     ports:
       - '5432:5432'
     volumes:
@@ -17,47 +17,69 @@ services:
     image: 'dpage/pgadmin4'
     container_name: core-banking-pgadmin
     environment:
-      - PGADMIN_DEFAULT_EMAIL=admin@admin.com
-      - PGADMIN_DEFAULT_PASSWORD=admin
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
     ports:
       - '5050:80'
     depends_on:
       - postgres-banking
+      - postgres-identity
+      - postgres-keycloak
+    restart: always
 
   postgres-identity:
     image: 'postgres:16-alpine'
     container_name: core-banking-identity-db
     environment:
-      - POSTGRES_USER=${IDENTITY_DB_USER}
-      - POSTGRES_PASSWORD=${IDENTITY_DB_PASSWORD}
-      - POSTGRES_DB=${IDENTITY_DB_NAME}
+      POSTGRES_USER: ${IDENTITY_DB_USER}
+      POSTGRES_DB: ${IDENTITY_DB_NAME}
+      POSTGRES_PASSWORD: ${IDENTITY_DB_PASSWORD}
     ports:
       - '5433:5432'
     volumes:
       - db-identity-data:/var/lib/postgresql/data
     restart: always
-  
+
+  postgres-keycloak:
+    image: 'postgres:16-alpine'
+    container_name: 'keycloak-db'
+    environment:
+      POSTGRES_DB: ${KEYCLOAK_DB_NAME}
+      POSTGRES_USER: ${KEYCLOAK_DB_USER}
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+    ports:
+      - '5434:5432'
+    volumes:
+      - db-keycloak-data:/var/lib/postgresql/data
+    restart: always
+
   keycloak:
-      # Update realm-export.json in case of changing Keycloak version
-      image: quay.io/keycloak/keycloak:26.5.4 
-      command:
-        - start-dev
-        - --import-realm
-      environment:
-        KC_HOSTNAME: localhost
-        KC_HTTP_PORT: 8082
-        KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
-        KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+    # Update realm-export.json in case of changing Keycloak version
+    image: quay.io/keycloak/keycloak:26.5.4
+    command:
+      - start-dev
+      - --import-realm
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres-keycloak:5432/${KEYCLOAK_DB_NAME}
+      KC_DB_USERNAME: ${KEYCLOAK_DB_USER}
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      KC_HOSTNAME: localhost
+      KC_HTTP_PORT: 8082
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
 
-        JAVA_OPTS_APPEND: "-Dkeycloak.migration.replace-placeholders=true"
+      JAVA_OPTS_APPEND: "-Dkeycloak.migration.replace-placeholders=true"
 
-      
-      volumes:
-        - ./keycloak-config/realm-export.json:/opt/keycloak/data/import/realm-export.json
-      ports:
-        - "8082:8082"
-
+    volumes:
+      - ./keycloak-config/realm-export.json:/opt/keycloak/data/import/realm-export.json
+    ports:
+      - "8082:8082"
+    depends_on:
+      - postgres-keycloak
+    restart: always
 
 volumes:
   db-banking-data:
   db-identity-data:
+  db-keycloak-data:
