@@ -19,6 +19,7 @@ import com.emrecelik07_burakh.gateway.model.dto.response.LoginResponse;
 import com.emrecelik07_burakh.gateway.model.dto.response.KeycloakTokenResponse;
 import com.emrecelik07_burakh.gateway.service.IdentityService;
 import com.emrecelik07_burakh.gateway.util.CookieUtil;
+import com.emrecelik07_burakh.gateway.exception.InvalidTokenException;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
@@ -53,7 +54,7 @@ public class AuthController {
         KeycloakTokenResponse tokenResponse = identityService.login(request);
 
         // Set refresh token in HttpOnly cookie
-        Cookie refreshCookie = CookieUtil.getRefreshedCookie(tokenResponse.getRefreshToken());
+        Cookie refreshCookie = CookieUtil.getRefreshedCookie(tokenResponse.getRefreshToken(), tokenResponse.getRefreshExpiresIn());
 
         response.addCookie(refreshCookie);
 
@@ -102,7 +103,7 @@ public class AuthController {
             KeycloakTokenResponse tokens = identityService.refreshToken(refreshToken);
 
             // Rotate refresh token - set new one in cookie
-            Cookie newRefreshCookie = CookieUtil.getRefreshedCookie(tokens.getRefreshToken());
+            Cookie newRefreshCookie = CookieUtil.getRefreshedCookie(tokens.getRefreshToken(), tokens.getRefreshExpiresIn());
             response.addCookie(newRefreshCookie);
 
             // Return only new access token
@@ -113,9 +114,16 @@ public class AuthController {
 
             return ResponseEntity.ok(loginResponse);
 
-        } catch (Exception e) {
+        } catch (InvalidTokenException e) {
+            // Token was revoked (rotation failure) or expired. Clear cookie to logout completely.
+            Cookie expiredCookie = CookieUtil.getExpiredCookie();
+            response.addCookie(expiredCookie);
+
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body("Invalid or expired refresh token");
+                    .body("Invalid or expired refresh token. Please log in again.");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("An unexpected error occurred while refreshing the token");
         }
     }
 

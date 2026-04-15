@@ -21,6 +21,8 @@ import com.emrecelik07_burakh.gateway.model.dto.request.LogoutRequest;
 import com.emrecelik07_burakh.gateway.model.dto.request.RegisterRequest;
 import com.emrecelik07_burakh.gateway.model.dto.response.KeycloakTokenResponse;
 import com.emrecelik07_burakh.gateway.repository.KeycloakRepository;
+import com.emrecelik07_burakh.gateway.exception.InvalidTokenException;
+import org.springframework.web.client.HttpClientErrorException;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -114,8 +116,11 @@ public class KeycloakRepository {
             ResponseEntity<KeycloakTokenResponse> response = restTemplate.postForEntity(tokenUrl, entity,
                     KeycloakTokenResponse.class);
             return response.getBody();
+        } catch (HttpClientErrorException e) {
+            log.error("Token refresh failed due to client error: {} - {}", e.getStatusCode(), e.getMessage());
+            throw new InvalidTokenException("Invalid or expired refresh token");
         } catch (Exception e) {
-            log.error("Token refresh failed", e);
+            log.error("Token refresh failed due to an unexpected error", e);
             throw new RuntimeException("Token refresh failed");
         }
     }
