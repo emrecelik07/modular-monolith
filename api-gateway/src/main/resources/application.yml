@@ -71,3 +71,11 @@ keycloak-admin:
   realm: corebanking-demo
   client-id: spring-client
   client-secret: ${KEYCLOAK_CLIENT_SECRET:CHANGEMEINPROD}
+
+resilience4j:
+  ratelimiter:
+    instances:
+      authRateLimiter:
+        limitForPeriod: 5
+        limitRefreshPeriod: 10s
+        timeoutDuration: 0s

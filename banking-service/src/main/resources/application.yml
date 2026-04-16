@@ -32,3 +32,11 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: http://localhost:8082/realms/corebanking-demo
+
+resilience4j:
+  ratelimiter:
+    instances:
+      transactionRateLimiter:
+        limitForPeriod: 10
+        limitRefreshPeriod: 10s
+        timeoutDuration: 0s

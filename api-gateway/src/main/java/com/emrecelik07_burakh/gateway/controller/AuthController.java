@@ -21,6 +21,8 @@ import com.emrecelik07_burakh.gateway.service.IdentityService;
 import com.emrecelik07_burakh.gateway.util.CookieUtil;
 import com.emrecelik07_burakh.gateway.exception.InvalidTokenException;
 
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -39,7 +41,7 @@ public class AuthController {
     @PostMapping("/register")
     @Operation(summary = "Register a new user", description = "Create a new user account")
     @SecurityRequirements // No auth required for registration
-
+    @RateLimiter(name = "authRateLimiter")
     public ResponseEntity<String> register(@Valid @RequestBody RegisterRequest request) {
 
         identityService.register(request);
@@ -50,6 +52,7 @@ public class AuthController {
     @PostMapping("/login")
     @Operation(summary = "User login", description = "Authenticate user and get access token")
     @SecurityRequirements // No auth required for login
+    @RateLimiter(name = "authRateLimiter")
     public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
         KeycloakTokenResponse tokenResponse = identityService.login(request);
 
@@ -90,7 +93,7 @@ public class AuthController {
     @PostMapping("/refresh")
     @Operation(summary = "Refresh access token", description = "Get new access token using refresh token from cookie")
     @SecurityRequirements // No auth required for refresh token
-
+    @RateLimiter(name = "authRateLimiter")
     public ResponseEntity<?> refreshToken(@CookieValue(name = "REFRESH_TOKEN", required = false) String refreshToken,
             HttpServletResponse response) {
 
@@ -130,6 +133,7 @@ public class AuthController {
     @PutMapping("/password")
     @Operation(summary = "Update password",
         description = "Update user's password (requires authentication)")
+    @RateLimiter(name = "authRateLimiter")
     public ResponseEntity<String> updatePassword(
             @Valid @RequestBody UpdatePasswordRequest request,
             @AuthenticationPrincipal OAuth2AuthenticatedPrincipal principal) {

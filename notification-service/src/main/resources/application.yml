@@ -1,0 +1,17 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: notification-service
+  docker:
+    compose:
+      enabled: false
+
+resilience4j:
+  ratelimiter:
+    instances:
+      notificationRateLimiter:
+        limitForPeriod: 100
+        limitRefreshPeriod: 10s
+        timeoutDuration: 0s
