@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.transaction.annotation.Transactional;
+import com.emrecelik07_burakh.common.dto.PagedResponse;
 
 import java.util.List;
 import java.util.UUID;
@@ -31,10 +32,12 @@ public class CustomerController {
     }
 
     @GetMapping
-    @Operation(summary = "Get my customers", description = "Get customer profiles belonging to the authenticated user")
+    @Operation(summary = "Get all customers", description = "Get a paginated list of all customers (Admin)")
     @Transactional(readOnly = true)
-    public ResponseEntity<List<CustomerResponse>> getAllCustomers() {
-        return ResponseEntity.ok(customerService.getAllCustomers());
+    public ResponseEntity<PagedResponse<CustomerResponse>> getAllCustomers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(customerService.getAllCustomers(page, size));
     }
 
     @GetMapping("/{publicId}")

@@ -13,6 +13,10 @@ import com.emrecelik07_burakh.banking.service.TransactionService;
 import com.emrecelik07_burakh.banking.util.SecurityUtils;
 import com.emrecelik07_burakh.banking.util.UniqueGeneratorHelper;
 import com.emrecelik07_burakh.common.event.TransferCompletedEvent;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import com.emrecelik07_burakh.common.dto.PagedResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -126,19 +130,26 @@ public class TransactionServiceImpl implements TransactionService {
 
         @Override
         @Transactional(readOnly = true)
-        public List<TransactionResponse> getTransactionsByAccountPublicId(UUID accountPublicId) {
+        public PagedResponse<TransactionResponse> getTransactionsByAccountPublicId(UUID accountPublicId, int page, int size) {
                 BankAccount account = bankAccountRepository.findByPublicId(accountPublicId)
-                                .orElseThrow(() -> new ResourceNotFoundException("BankAccount", "publicId",
-                                                accountPublicId));
+                        .orElseThrow(() -> new ResourceNotFoundException("BankAccount", "publicId",
+                                accountPublicId));
 
                 verifyAccountOwnership(account);
 
-                return transactionRepository
-                                .findBySourceBankAccountPublicIdOrTargetBankAccountPublicIdOrderByTransactionDateDesc(
-                                                accountPublicId, accountPublicId)
-                                .stream()
-                                .map(TransactionResponse::fromEntity)
-                                .toList();
+                Pageable pageable = PageRequest.of(page, size);
+                Page<Transaction> transactionPage = transactionRepository
+                        .findBySourceBankAccountPublicIdOrTargetBankAccountPublicIdOrderByTransactionDateDesc(
+                                accountPublicId, accountPublicId, pageable);
+
+                return new PagedResponse<>(
+                        transactionPage.getContent().stream().map(TransactionResponse::fromEntity).toList(),
+                        transactionPage.getNumber(),
+                        transactionPage.getSize(),
+                        transactionPage.getTotalElements(),
+                        transactionPage.getTotalPages(),
+                        transactionPage.isLast()
+                );
         }
 
         @Override

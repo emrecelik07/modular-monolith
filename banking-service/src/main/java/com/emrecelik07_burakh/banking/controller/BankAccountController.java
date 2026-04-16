@@ -11,7 +11,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.transaction.annotation.Transactional;
+import com.emrecelik07_burakh.common.dto.PagedResponse;
 
 import java.util.List;
 import java.util.UUID;
@@ -40,9 +42,11 @@ public class BankAccountController {
     @GetMapping("/customer/{customerPublicId}")
     @Operation(summary = "Get accounts by customer", description = "Get all bank accounts for a customer (ownership required)")
     @Transactional(readOnly = true)
-    public ResponseEntity<List<BankAccountResponse>> getAccountsByCustomerPublicId(
-            @PathVariable UUID customerPublicId) {
-        return ResponseEntity.ok(bankAccountService.getAccountsByCustomerPublicId(customerPublicId));
+    public ResponseEntity<PagedResponse<BankAccountResponse>> getAccountsByCustomerPublicId(
+            @PathVariable UUID customerPublicId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(bankAccountService.getAccountsByCustomerPublicId(customerPublicId, page, size));
     }
 
     @GetMapping("/iban/{iban}")
