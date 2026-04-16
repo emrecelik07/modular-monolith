@@ -12,8 +12,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.transaction.annotation.Transactional;
 import com.emrecelik07_burakh.common.dto.PagedResponse;
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -26,6 +26,7 @@ public class TransactionController {
 
     @PostMapping("/transfer")
     @Operation(summary = "Transfer", description = "Transfer money between accounts (source account ownership required)")
+    @RateLimiter(name = "transactionRateLimiter")
     public ResponseEntity<TransactionResponse> transfer(@Valid @RequestBody TransferRequest request) {
         return new ResponseEntity<>(transactionService.transfer(request), HttpStatus.CREATED);
     }

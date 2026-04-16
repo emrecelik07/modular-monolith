@@ -13,6 +13,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 
 @Component
 public class DomainEventListener {
@@ -23,6 +24,7 @@ public class DomainEventListener {
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @RateLimiter(name = "notificationRateLimiter", fallbackMethod = "fallbackNotification")
     public void handleCustomerCreated(CustomerCreatedEvent event) {
         log.info("[NOTIFICATION] Customer created: {} ({}) — Keycloak: {}",
                 event.fullName(), event.email(), event.keycloakUserId());
@@ -30,6 +32,7 @@ public class DomainEventListener {
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @RateLimiter(name = "notificationRateLimiter", fallbackMethod = "fallbackNotification")
     public void handleTransferCompleted(TransferCompletedEvent event) {
         log.info("[NOTIFICATION] Transfer completed: {} → {} | Amount: {} {} | Ref: {}",
                 event.sourceIban(), event.targetIban(),
@@ -38,6 +41,7 @@ public class DomainEventListener {
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @RateLimiter(name = "notificationRateLimiter", fallbackMethod = "fallbackNotification")
     public void handleDepositCompleted(DepositCompletedEvent event) {
         log.info("[NOTIFICATION] Deposit: {} to IBAN {} | New balance: {}",
                 event.amount(), event.iban(), event.newBalance());
@@ -45,6 +49,7 @@ public class DomainEventListener {
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @RateLimiter(name = "notificationRateLimiter", fallbackMethod = "fallbackNotification")
     public void handleWithdrawCompleted(WithdrawCompletedEvent event) {
         log.info("[NOTIFICATION] Withdrawal: {} from IBAN {} | New balance: {}",
                 event.amount(), event.iban(), event.newBalance());
@@ -54,6 +59,7 @@ public class DomainEventListener {
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @RateLimiter(name = "notificationRateLimiter", fallbackMethod = "fallbackNotification")
     public void handleUserRegistered(UserRegisteredEvent event) {
         log.info("[NOTIFICATION] User registered: {} ({}) — Keycloak: {}",
                 event.fullName(), event.email(), event.keycloakUserId());
@@ -61,6 +67,7 @@ public class DomainEventListener {
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @RateLimiter(name = "notificationRateLimiter", fallbackMethod = "fallbackNotification")
     public void handleUserDeleted(UserDeletedEvent event) {
         log.info("[NOTIFICATION] User deleted: {} — Keycloak: {}",
                 event.username(), event.keycloakUserId());
@@ -68,8 +75,13 @@ public class DomainEventListener {
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @RateLimiter(name = "notificationRateLimiter", fallbackMethod = "fallbackNotification")
     public void handleCustomerDeactivated(CustomerDeactivatedEvent event) {
         log.info("[NOTIFICATION] Customer deactivated: {} — Keycloak: {}",
                 event.customerPublicId(), event.keycloakUserId());
+    }
+
+    public void fallbackNotification(Object event, Throwable t) {
+        log.warn("[NOTIFICATION FALLBACK] Rate limit exceeded, delaying or dropping notification processing for event: {}", event.getClass().getSimpleName());
     }
 }
