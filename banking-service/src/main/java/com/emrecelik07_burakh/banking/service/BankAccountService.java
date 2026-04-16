@@ -2,6 +2,7 @@ package com.emrecelik07_burakh.banking.service;
 
 import com.emrecelik07_burakh.banking.dto.bank_account.BankAccountResponse;
 import com.emrecelik07_burakh.banking.dto.bank_account.CreateBankAccountRequest;
+import com.emrecelik07_burakh.common.dto.PagedResponse;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -12,7 +13,7 @@ public interface BankAccountService {
 
     BankAccountResponse getAccountByPublicId(UUID publicId);
 
-    List<BankAccountResponse> getAccountsByCustomerPublicId(UUID customerPublicId);
+    PagedResponse<BankAccountResponse> getAccountsByCustomerPublicId(UUID customerPublicId, int page, int size);
 
     BankAccountResponse getAccountByIban(String iban);
 

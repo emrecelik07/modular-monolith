@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.transaction.annotation.Transactional;
+import com.emrecelik07_burakh.common.dto.PagedResponse;
 
 import java.util.List;
 import java.util.UUID;
@@ -39,9 +40,11 @@ public class TransactionController {
     @GetMapping("/account/{accountPublicId}")
     @Operation(summary = "Get transactions by account", description = "Get all transactions for a bank account (ownership required)")
     @Transactional(readOnly = true)
-    public ResponseEntity<List<TransactionResponse>> getTransactionsByAccountPublicId(
-            @PathVariable UUID accountPublicId) {
-        return ResponseEntity.ok(transactionService.getTransactionsByAccountPublicId(accountPublicId));
+    public ResponseEntity<PagedResponse<TransactionResponse>> getTransactionsByAccountPublicId(
+            @PathVariable UUID accountPublicId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(transactionService.getTransactionsByAccountPublicId(accountPublicId, page, size));
     }
 
     @GetMapping("/reference/{reference}")

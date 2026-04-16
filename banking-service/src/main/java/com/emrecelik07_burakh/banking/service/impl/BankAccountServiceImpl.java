@@ -13,6 +13,10 @@ import com.emrecelik07_burakh.banking.util.SecurityUtils;
 import com.emrecelik07_burakh.banking.util.UniqueGeneratorHelper;
 import com.emrecelik07_burakh.common.event.DepositCompletedEvent;
 import com.emrecelik07_burakh.common.event.WithdrawCompletedEvent;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import com.emrecelik07_burakh.common.dto.PagedResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -76,16 +80,23 @@ public class BankAccountServiceImpl implements BankAccountService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<BankAccountResponse> getAccountsByCustomerPublicId(UUID customerPublicId) {
+    public PagedResponse<BankAccountResponse> getAccountsByCustomerPublicId(UUID customerPublicId, int page, int size) {
         Customer customer = customerRepository.findByPublicId(customerPublicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer", "publicId", customerPublicId));
 
         verifyCustomerOwnership(customer);
 
-        return bankAccountRepository.findByCustomerPublicId(customerPublicId)
-                .stream()
-                .map(BankAccountResponse::fromEntity)
-                .toList();
+        Pageable pageable = PageRequest.of(page, size);
+        Page<BankAccount> bankAccountPage = bankAccountRepository.findByCustomerPublicId(customerPublicId, pageable);
+
+        return new PagedResponse<>(
+                bankAccountPage.getContent().stream().map(BankAccountResponse::fromEntity).toList(),
+                bankAccountPage.getNumber(),
+                bankAccountPage.getSize(),
+                bankAccountPage.getTotalElements(),
+                bankAccountPage.getTotalPages(),
+                bankAccountPage.isLast()
+        );
     }
 
     @Override

@@ -17,6 +17,11 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import com.emrecelik07_burakh.common.dto.PagedResponse;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -54,14 +59,18 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<CustomerResponse> getAllCustomers() {
-        // Returns only the current user's customer profile
-        String keycloakUserId = SecurityUtils.getCurrentKeycloakUserId();
+    public PagedResponse<CustomerResponse> getAllCustomers(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Customer> customersPage = customerRepository.findAll(pageable);
 
-        return customerRepository.findByKeycloakUserId(keycloakUserId)
-                .stream()
-                .map(CustomerResponse::fromEntity)
-                .toList();
+        return new PagedResponse<>(
+                customersPage.getContent().stream().map(CustomerResponse::fromEntity).toList(),
+                customersPage.getNumber(),
+                customersPage.getSize(),
+                customersPage.getTotalElements(),
+                customersPage.getTotalPages(),
+                customersPage.isLast()
+        );
     }
 
     @Override

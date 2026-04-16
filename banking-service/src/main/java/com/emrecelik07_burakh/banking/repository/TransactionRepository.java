@@ -3,6 +3,7 @@ package com.emrecelik07_burakh.banking.repository;
 import com.emrecelik07_burakh.banking.entities.Transaction;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 import java.util.Optional;
@@ -15,6 +16,6 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     Optional<Transaction> findByReference(String reference);
     boolean existsByReference(String reference);
 
-    List<Transaction> findBySourceBankAccountPublicIdOrTargetBankAccountPublicIdOrderByTransactionDateDesc(
-            UUID sourcePublicId, UUID targetPublicId);
+    Page<Transaction> findBySourceBankAccountPublicIdOrTargetBankAccountPublicIdOrderByTransactionDateDesc(
+            UUID sourcePublicId, UUID targetPublicId, org.springframework.data.domain.Pageable pageable);
 }
