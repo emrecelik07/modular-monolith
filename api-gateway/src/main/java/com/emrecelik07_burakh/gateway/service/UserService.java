@@ -12,5 +12,7 @@ public interface UserService {
 
     User getUserEntityByKeycloakId(String keycloakUserId);
 
+    User getUserEntityByEmail(String email);
+
     void deleteUser(String keycloakUserId);
 }
