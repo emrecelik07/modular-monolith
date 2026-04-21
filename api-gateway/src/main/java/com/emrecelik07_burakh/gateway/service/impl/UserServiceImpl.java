@@ -62,6 +62,18 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public User getUserEntityByEmail(String email) {
+        User user = userRepository.findByEmail(email);
+
+        if (user == null) {
+            log.warn("User not found for email: {}", email);
+            throw new UserNotFoundException("User not found with email: " + email);
+        }
+
+        return user;
+    }
+
+    @Override
     @Transactional
     public void deleteUser(String keycloakUserId) {
         User user = userRepository.findByKeycloakUserId(keycloakUserId);

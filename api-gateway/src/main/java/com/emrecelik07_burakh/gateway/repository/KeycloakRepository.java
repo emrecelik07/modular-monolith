@@ -61,6 +61,16 @@ public class KeycloakRepository {
             return response.getBody();
 
         } catch (HttpClientErrorException.Unauthorized e) {
+            String responseBody = e.getResponseBodyAsString();
+
+            // Keycloak returns this when a required action (VERIFY_EMAIL) blocks password grant login.
+            if (responseBody != null
+                    && (responseBody.contains("Account is not fully set up")
+                            || responseBody.contains("not fully set up"))) {
+                log.warn("Login blocked for user: {} because email is not verified", request.getUsername());
+                throw new AuthenticationException("Email is not verified. Please verify your email first.");
+            }
+
             log.warn("Login failed for user: {} due to invalid credentials", request.getUsername());
             throw new AuthenticationException("Incorrect username or password");
         } catch (Exception e) {
@@ -78,6 +88,8 @@ public class KeycloakRepository {
         user.setFirstName(request.firstName());
         user.setLastName(request.lastName());
         user.setEnabled(true);
+        user.setEmailVerified(false);
+        user.setRequiredActions(Collections.singletonList("VERIFY_EMAIL"));
 
         CredentialRepresentation credential = new CredentialRepresentation();
         credential.setType(CredentialRepresentation.PASSWORD);
@@ -98,6 +110,16 @@ public class KeycloakRepository {
         }
 
         return CreatedResponseUtil.getCreatedId(response);
+    }
+
+    public void sendVerificationEmail(String keycloakUserId) {
+        keycloak
+                .realm(keycloakAdminConfig.getRealm())
+                .users()
+                .get(keycloakUserId)
+                .executeActionsEmail(Collections.singletonList("VERIFY_EMAIL"));
+
+        log.info("Verification email sent for Keycloak user ID: {}", keycloakUserId);
     }
 
     public KeycloakTokenResponse refreshToken(String refreshToken) {

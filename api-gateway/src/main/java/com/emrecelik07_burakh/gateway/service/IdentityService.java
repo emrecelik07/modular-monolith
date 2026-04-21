@@ -12,6 +12,8 @@ public interface IdentityService {
 
     void register(RegisterRequest request);
 
+    void resendVerificationEmail(String email);
+
     KeycloakTokenResponse refreshToken(String refreshToken);
 
     void logout(LogoutRequest request);

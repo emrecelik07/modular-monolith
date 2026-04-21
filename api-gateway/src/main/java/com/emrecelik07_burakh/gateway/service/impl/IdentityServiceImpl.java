@@ -4,6 +4,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.emrecelik07_burakh.common.event.UserRegisteredEvent;
 import com.emrecelik07_burakh.gateway.client.BankingServiceClient;
 import com.emrecelik07_burakh.gateway.exception.AuthenticationException;
 import com.emrecelik07_burakh.gateway.mapper.UserMapper;
@@ -61,12 +62,20 @@ public class IdentityServiceImpl implements IdentityService {
                 );
 
                 // Step 3: Publish registration event (consumed locally if notification runs here)
-                eventPublisher.publishEvent(new com.emrecelik07_burakh.common.event.UserRegisteredEvent(
+                eventPublisher.publishEvent(new UserRegisteredEvent(
                         keycloakUserId,
                         request.username(),
                         request.email(),
                         request.firstName() + " " + request.lastName(),
                         LocalDateTime.now()));
+
+                // Registration should remain successful even if mail delivery fails temporarily.
+                try {
+                    keycloakRepository.sendVerificationEmail(keycloakUserId);
+                } catch (Exception mailException) {
+                    log.warn("User registered but verification email could not be sent for user: {}",
+                            request.username(), mailException);
+                }
 
             } catch (Exception dbException) {
                 // Compensating transaction: Delete the Keycloak user if database save fails
@@ -101,6 +110,17 @@ public class IdentityServiceImpl implements IdentityService {
             }
 
             throw new RuntimeException("Failed to create user: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public void resendVerificationEmail(String email) {
+        try {
+            User user = userService.getUserEntityByEmail(email);
+            keycloakRepository.sendVerificationEmail(user.getKeycloakUserId());
+        } catch (Exception e) {
+            // Generic response is returned by controller to avoid account enumeration.
+            log.warn("Resend verification request handled without email delivery for: {}", email);
         }
     }
 

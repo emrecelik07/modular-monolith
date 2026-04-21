@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.emrecelik07_burakh.gateway.model.dto.request.LoginRequest;
 import com.emrecelik07_burakh.gateway.model.dto.request.LogoutRequest;
+import com.emrecelik07_burakh.gateway.model.dto.request.ResendVerificationRequest;
 import com.emrecelik07_burakh.gateway.model.dto.request.RegisterRequest;
 import com.emrecelik07_burakh.gateway.model.dto.request.UpdatePasswordRequest;
 import com.emrecelik07_burakh.gateway.model.dto.response.LoginResponse;
@@ -47,6 +48,16 @@ public class AuthController {
         identityService.register(request);
 
         return ResponseEntity.status(HttpStatus.CREATED).body("User registered successfully");
+    }
+
+    @PostMapping("/verify")
+    @Operation(summary = "Resend email verification", description = "Resend verification email if account exists")
+    @SecurityRequirements // No auth required for resend
+    @RateLimiter(name = "authRateLimiter")
+    public ResponseEntity<String> resendVerification(@Valid @RequestBody ResendVerificationRequest request) {
+        identityService.resendVerificationEmail(request.email());
+
+        return ResponseEntity.ok("If the account exists, verification email has been sent.");
     }
 
     @PostMapping("/login")

@@ -11,5 +11,7 @@ import com.emrecelik07_burakh.gateway.model.entity.User;
 public interface UserRepository extends JpaRepository<User, UUID> {
     User findByKeycloakUserId(String keycloakUserId);
 
+    User findByEmail(String email);
+
     void deleteByKeycloakUserId(String keycloakUserId);
 }

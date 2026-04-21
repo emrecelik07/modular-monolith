@@ -1,4 +1,3 @@
-# TODO: Update username and password for production use
 services:
   postgres-banking:
     image: 'postgres:16-alpine'
@@ -69,6 +68,17 @@ services:
       KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
       KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
 
+      # TODO: PRODUCTION - Replace local SMTP values with real provider credentials
+      KEYCLOAK_SMTP_HOST: ${KEYCLOAK_SMTP_HOST:-mailhog}
+      KEYCLOAK_SMTP_PORT: ${KEYCLOAK_SMTP_PORT:-1025}
+      KEYCLOAK_SMTP_FROM: ${KEYCLOAK_SMTP_FROM:-no-reply@corebanking.local}
+      KEYCLOAK_SMTP_REPLY_TO: ${KEYCLOAK_SMTP_REPLY_TO:-no-reply@corebanking.local}
+      KEYCLOAK_SMTP_USER: ${KEYCLOAK_SMTP_USER:-}
+      KEYCLOAK_SMTP_PASSWORD: ${KEYCLOAK_SMTP_PASSWORD:-}
+      KEYCLOAK_SMTP_AUTH: ${KEYCLOAK_SMTP_AUTH:-false}
+      KEYCLOAK_SMTP_STARTTLS: ${KEYCLOAK_SMTP_STARTTLS:-false}
+      KEYCLOAK_SMTP_SSL: ${KEYCLOAK_SMTP_SSL:-false}
+
       JAVA_OPTS_APPEND: "-Dkeycloak.migration.replace-placeholders=true"
 
     volumes:
@@ -77,6 +87,15 @@ services:
       - "8082:8082"
     depends_on:
       - postgres-keycloak
+      - mailhog
+    restart: always
+
+  mailhog:
+    image: 'mailhog/mailhog:v1.0.1'
+    container_name: core-banking-mailhog
+    ports:
+      - '1025:1025'
+      - '8025:8025'
     restart: always
 
 volumes:

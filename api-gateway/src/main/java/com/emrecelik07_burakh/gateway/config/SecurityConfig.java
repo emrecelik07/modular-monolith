@@ -22,6 +22,7 @@ public class SecurityConfig {
                                                 // TODO: PRODUCTION - Consider removing Swagger endpoints from public access
                                                 .requestMatchers(
                                                                 "/api/auth/register",
+                                                                "/api/auth/verify",
                                                                 "/api/auth/login",
                                                                 "/api/auth/refresh",
                                                                 "/api/auth/logout",
