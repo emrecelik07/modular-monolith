@@ -1,4 +1,4 @@
-# 🏦 Core Banking Platform
+#  Core Banking Platform
 
 A modern, cloud-native backend banking application showcasing enterprise Java development, Event-Driven Architecture, and Microservice-ready modularity. 
 
@@ -6,7 +6,7 @@ This project simulates a fully-fledged financial system handling user creation, 
 
 ---
 
-## 🏗 Architecture & Design
+##  Architecture & Design
 This application is built as a **Modular Monolith**, purposely designed to be quickly and seamlessly split into separate microservices. It utilizes a centralized API Gateway, an IAM (Identity and Access Management) provider, event queues, and isolated Spring Boot modules.
 
 ### Key Architectural Patterns
@@ -18,7 +18,7 @@ This application is built as a **Modular Monolith**, purposely designed to be qu
 
 ---
 
-## 💻 Tech Stack
+##  Tech Stack
 * **Language & Framework**: Java 21+ / Spring Boot 3.2+
 * **Security**: Spring Security, OAuth2 Resource Server, Keycloak (OIDC)
 * **Databases**: PostgreSQL (Production), H2 (In-Memory for Integration Tests)
@@ -28,7 +28,7 @@ This application is built as a **Modular Monolith**, purposely designed to be qu
 
 ---
 
-## 📦 Project Structure
+##  Project Structure
 
 ```text
 demo-monolith/
@@ -41,7 +41,7 @@ demo-monolith/
 
 ---
 
-## 🚀 Features at a Glance
+##  Features at a Glance
 | Domain | Capabilities |
 | --- | --- |
 | **Authentication** | Bearer token JWT introspection, Role checks, isolated Internal Endpoints. |
@@ -52,7 +52,7 @@ demo-monolith/
 
 ---
 
-## 🛠 Getting Started
+##  Getting Started
 
 ### 1. Boot up the Infrastructure
 The application relies on PostgreSQL, Keycloak, and RabbitMQ. A handy docker-compose file is configured to spin these up instantly.
@@ -83,7 +83,7 @@ To make calls via the Gateway locally, route traffic to `http://localhost:8080/a
 
 ---
 
-## 🔮 Next Steps (Road to Microservices)
+##  Next Steps (Road to Microservices)
 This project is deliberately structured to bridge the gap into full-scale Microservices. 
 Upcoming migrations include:
 * **Dockerizing the Java services** so `docker-compose` can run the gateway and services together.
