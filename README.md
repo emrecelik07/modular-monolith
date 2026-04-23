@@ -22,7 +22,6 @@ This application is built as a **Modular Monolith**, purposely designed to be qu
 * **Language & Framework**: Java 21+ / Spring Boot 3.2+
 * **Security**: Spring Security, OAuth2 Resource Server, Keycloak (OIDC)
 * **Databases**: PostgreSQL (Production), H2 (In-Memory for Integration Tests)
-* **Message Broker**: RabbitMQ
 * **Persistence & Pagination**: Spring Data JPA, Hibernate, Spring Pagination
 * **Tooling**: Maven, Docker & Docker Compose, Swagger/OpenAPI
 
